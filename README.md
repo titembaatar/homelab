@@ -23,7 +23,7 @@ $HOME/personal/homelab/runs/quicky.sh
 ```
 
 ## backup jobs
-Must run whenever there is a change in the [config.yaml](./scripts/backup/config.yaml) :
+Must run to initiate and whenever there is a change in the [config.yaml](./scripts/backup/config.yaml) :
 ```bash
 homelab nas $HOME/personal/homelab/scripts/remote/backup_setup.sh
 ```
