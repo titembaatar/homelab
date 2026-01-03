@@ -11,8 +11,8 @@ if [ $# -lt 2 ]; then
   exit 1
 fi
 
-if [ ! -f "$homelab_dir/$script_path" ]; then
-  echo "[ERROR] $homelab_dir/$script_path not found."
+if [ ! -f "$script_path" ]; then
+  echo "[ERROR] $script_path not found."
   exit 1
 fi
 
