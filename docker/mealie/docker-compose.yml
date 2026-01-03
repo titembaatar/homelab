@@ -1,0 +1,20 @@
+services:
+  mealie:
+    container_name: mealie
+    image: ghcr.io/mealie-recipes/mealie:v3.9.1
+    restart: unless-stopped
+    ports:
+        - "9925:9000"
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    volumes:
+      - /mnt/docker/mealie/data:/app/data/
+    environment:
+      TZ: Europe/Paris
+      PUID: 1000
+      PGID: 1000
+      ALLOW_SIGNUP: "false"
+      TAKE_FILE_OWNERSHIP: "false"
+

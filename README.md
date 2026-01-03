@@ -1,16 +1,29 @@
-# 🏡 Titem's Homelab
-A collection of files, scripts and documentation to setup my homelab.
-
-## 📑 Documentation
-Detailed documentation for this homelab can be found in the [`docs/` section](./docs/index.md).
-
-## 🚀 Usage
-Clone the repo and use scripts:
+## usage
 ```bash
-git clone https://github.com/titembaatar/homelab.git $HOME/homelab
-cd $HOME/homelab/
+git clone ssh://git@codeberg.org/titembaatar/homelab.git $HOME/personal/homelab/
+cd $HOME/personal/homelab/
+chmod +x $HOME/personal/homelab/runs/install.sh
+./runs/install.sh
 ```
 
-## 💣 PVE license nag
-To remove the proxmox popup at login, use [foundObjects/pve-nag-buster](https://github.com/foundObjects/pve-nag-buster/)
-Also, remove enterprise repo and use the free ones (in `node/updates/repositories`)
+Then use the `homelab` cmd :
+```bash
+homelab <target_host> <script_path> [script_args...]
+```
+
+> [!NOTE]
+>
+> It's best to have a `~/.ssh/config` configured
+
+## quicky
+Turn on all machines with barebone Debian 13 and run:
+```bash
+chmod +x $HOME/personal/homelab/runs/quicky.sh
+$HOME/personal/homelab/runs/quicky.sh
+```
+
+## backup jobs
+Must run whenever there is a change in the [config.yaml](./scripts/backup/config.yaml) :
+```bash
+homelab nas $HOME/personal/homelab/scripts/remote/backup_setup.sh
+```

@@ -1,0 +1,17 @@
+services:
+  caddy:
+    container_name: caddy
+    image: caddy:latest #ghcr.io/caddybuilds/caddy-cloudflare:latest
+    # image: ghcr.io/caddybuilds/caddy-cloudflare:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - /mnt/docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /mnt/docker/caddy/data:/data
+      - /mnt/docker/caddy/config:/config
+    # environment:
+    #   - CLOUDFLARE_API_TOKEN=your_token_here
+

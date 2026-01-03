@@ -1,0 +1,22 @@
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80/tcp"
+    environment:
+      TZ: 'Europe/Paris'
+      FTLCONF_dns_listeningMode: 'ALL'
+      WEBPASSWORD_FILE: pihole_webpasswd
+    secrets:
+      - pihole_webpasswd
+    volumes:
+      - '/mnt/docker/pihole/etc:/etc/pihole'
+      - '/mnt/docker/pihole/dnsmasq.d/:/etc/dnsmasq.d/'
+
+secrets:
+  pihole_webpasswd:
+    file: ../../secrets/pihole_passwd

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -e
+
+ssh_target="$1"
+script_path="$2"
+homelab_dir="$HOME/personal/homelab"
+remote_script="$homelab_dir/$script_path"
+
+if [ $# -lt 2 ]; then
+  echo "Usage: $(basename $0) <target_host> <script_path> [script_args...]"
+  exit 1
+fi
+
+if [ ! -f "$homelab_dir/$script_path" ]; then
+  echo "[ERROR] $homelab_dir/$script_path not found."
+  exit 1
+fi
+
+shift 2
+script_args="$*"
+
+sync() {
+  ssh $ssh_target "mkdir -p $homelab_dir"
+
+  if ! rsync -avz --delete -e "ssh" "$homelab_dir/" "$ssh_target:$homelab_dir"; then
+    echo  "[ERROR] sync failure for $ssh_target"
+  fi
+}
+
+main() {
+  sync
+
+  if ! ssh -t "$ssh_target" "bash $remote_script $script_args"; then
+    echo "[ERROR] failed to run $script_path on $ssh_target"
+    exit 1
+  fi
+}
+
+main
+

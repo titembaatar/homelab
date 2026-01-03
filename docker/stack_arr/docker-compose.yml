@@ -1,0 +1,313 @@
+services:
+  nzbget:
+    container_name: nzbget
+    image: ghcr.io/hotio/nzbget:release-25.4
+    restart: unless-stopped
+    ports:
+      - "6789:6789"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+      - VPN_ENABLED=true
+      - VPN_CONF=wg0
+      - VPN_PROVIDER=proton
+      - VPN_LAN_NETWORK=10.0.0.0/24
+      - VPN_AUTO_PORT_FORWARD=false
+      - VPN_LAN_LEAK_ENABLED=false
+      - VPN_HEALTHCHECK_ENABLED=true
+      - VPN_KEEP_LOCAL_DNS=false
+      - VPN_FIREWALL_TYPE=auto
+      - PRIVOXY_ENABLED=false
+      - UNBOUND_ENABLED=false
+    volumes:
+      - /mnt/docker/nzbget/config:/config:rw
+      - /mnt/data:/data:rw
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv6.conf.all.disable_ipv6=1
+    networks:
+      - servarr
+
+  qbittorrent:
+    container_name: qbittorrent
+    image: ghcr.io/hotio/qbittorrent:release-5.1.4
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+      - VPN_ENABLED=true
+      - VPN_CONF=wg0
+      - VPN_PROVIDER=proton
+      - VPN_LAN_NETWORK=10.0.0.0/24
+      - VPN_LAN_LEAK_ENABLED=false
+      - VPN_AUTO_PORT_FORWARD=true
+      - VPN_HEALTHCHECK_ENABLED=true
+      - VPN_KEEP_LOCAL_DNS=false
+      - VPN_FIREWALL_TYPE=auto
+      - PRIVOXY_ENABLED=false
+      - UNBOUND_ENABLED=false
+    volumes:
+      - /mnt/docker/qbittorrent/config:/config:rw
+      - /mnt/data:/data:rw
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+      - net.ipv6.conf.all.disable_ipv6=1
+    networks:
+      - servarr
+
+  qbit_manage:
+    container_name: qbit_manage
+    image: ghcr.io/hotio/qbitmanage:release-4.6.5
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - FILE__QBIT_USER=/run/secrets/qbit-username
+      - FILE__QBIT_PASS=/run/secrets/qbit-password
+    secrets:
+      - qbit-username
+      - qbit-password
+    volumes:
+      - /mnt/docker/qbit_manage/config:/config:rw
+      - /mnt/data/torrents:/data/torrents:rw
+      - /mnt/docker/qbittorrent:/qbittorent:ro
+      - /mnt/docker/qbittorrent/config/data/BT_backup:/BT_backup:ro
+    networks:
+      - servarr
+
+  cross-seed:
+    container_name: cross-seed
+    image: ghcr.io/cross-seed/cross-seed:6
+    restart: unless-stopped
+    command: daemon
+    user: 1000:1000
+    ports:
+      - "2468:2468"
+    volumes:
+      - /mnt/docker/cross-seed/config:/config:rw
+      - /mnt/data/torrents:/data/torrents:rw
+    networks:
+      - servarr
+
+  gluetun:
+    container_name: gluetun
+    image: qmcgaw/gluetun:v3.41.0
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY_SECRETFILE=/run/secrets/wireguard-private-key
+      - SERVER_COUNTRIES=France
+    secrets:
+      - wireguard-private-key
+    ports:
+      - 8888:8888/tcp # HTTP proxy
+      - 8388:8388/tcp # Shadowsocks
+      - 8388:8388/udp # Shadowsocks
+      - "5030:5030"   #slskd
+      - "5031:5031"   #slskd
+      - "50300:50300" #slksd
+    volumes:
+      - /mnt/docker/gluetun/config:/gluetun:rw
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      - servarr
+
+  slskd:
+    container_name: slskd
+    image: slskd/slskd:0.24.1
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    network_mode: "service:gluetun"
+    volumes:
+      - /mnt/docker/slskd/slskd.yml:/app/slskd.yml:ro
+      - /mnt/data:/data:rw
+
+  soularr:
+    container_name: soularr
+    image: mrusse08/soularr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+      - SCRIPT_INTERVAL=600
+    volumes:
+      - /mnt/docker/soularr/config/config.ini:/data/config.ini:ro
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  prowlarr:
+    container_name: prowlarr
+    image: ghcr.io/hotio/prowlarr:release-2.3.0.5236
+    restart: unless-stopped
+    ports:
+      - "9696:9696"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/prowlarr/config:/config:rw
+    networks:
+      - servarr
+
+  sonarr:
+    container_name: sonarr
+    image: ghcr.io/hotio/sonarr:release-4.0.16.2944
+    restart: unless-stopped
+    ports:
+      - "8989:8989"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/sonarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  radarr:
+    container_name: radarr
+    image: ghcr.io/hotio/radarr:release-6.0.4.10291
+    restart: unless-stopped
+    ports:
+      - "7878:7878"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/radarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  lidarr:
+    container_name: lidarr
+    image: ghcr.io/hotio/lidarr:release-3.1.0.4875
+    restart: unless-stopped
+    ports:
+      - "8686:8686"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/lidarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  bazarr:
+    container_name: bazarr
+    image: ghcr.io/hotio/bazarr:release-1.5.3
+    restart: unless-stopped
+    ports:
+      - "6767:6767"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/bazarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  seerr:
+    container_name: seerr
+    image: ghcr.io/hotio/seerr:release-2.7.3
+    restart: unless-stopped
+    ports:
+      - "5055:5055"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=${UMASK}
+    volumes:
+      - /mnt/docker/seerr/config:/config
+    networks:
+      - servarr
+
+  pasta:
+    container_name: pasta
+    image: cglatot/pasta:2.2.2
+    restart: unless-stopped
+    ports:
+      - "8087:80"
+    networks:
+      - servarr
+
+  notifiarr:
+    container_name: notifiarr
+    image: golift/notifiarr
+    restart: unless-stopped
+    ports:
+      - "5454:5454"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    volumes:
+      - /mnt/docker/notifiarr/config:/config:rw
+      - /var/run/utmp:/var/run/utmp
+      - /etc/machine-id:/etc/machine-id
+    networks:
+      - servarr
+
+  tautulli:
+    container_name: tautulli
+    image: ghcr.io/hotio/tautulli:release-2.16.0
+    restart: unless-stopped
+    ports:
+      - "8181:8181"
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    volumes:
+      - /mnt/docker/tautulli/config:/config:rw
+    networks:
+      - servarr
+
+networks:
+  servarr:
+
+secrets:
+  qbit-username:
+    file: "../../secrets/qbit-username"
+  qbit-password:
+    file: "../../secrets/qbit-password"
+  wireguard-private-key:
+    file: "../../secrets/wireguard-private-key"

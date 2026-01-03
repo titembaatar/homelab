@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
 # Parse config values
@@ -14,13 +14,12 @@ enabled_env=".backup_schedule.${schedule_type}.enabled"
 enabled=$(yq -r "$enabled_env" "$config_file")
 retention_env=".backup_schedule.${schedule_type}.retention"
 retention=$(yq -r "$retention_env" "$config_file")
-datasets=$(yq  -r '.datasets[]' "$config_file")
+
+mapfile -t datasets < <(yq -r '.datasets[]' "$config_file")
+
+lock_file="/tmp/zfs_backup_${schedule_type}.lock"
 
 log() {
-	if [ ! -f "$log_file" ]; then
-		touch "$log_file"
-	fi
-
   local type=${2:-INFO}
   local message=$1
   echo "[$(date '+%y%m%d')] [$(date '+%H%M%S')] [$type]: $message" >> "$log_file"
@@ -66,12 +65,25 @@ check_dir_file() {
 	fi
 }
 
+acquire_lock() {
+    if ! mkdir "$lock_file" 2>/dev/null; then
+        log "Another instance of $schedule_type backup is already running. Exiting..." "ERROR"
+        exit 1
+    fi
+    trap 'rm -rf "$lock_file"; log "Lock released" "DEBUG"' EXIT
+}
+
+release_lock() {
+    rm -rf "$lock_file"
+    log "Lock released" "DEBUG"
+}
+
 backup_dataset() {
-  log "Found $(echo "$datasets" | wc -l) datasets to backup" "INFO"
-  for dataset in $datasets; do
+  log "Found ${#datasets[@]} datasets to backup" "INFO"
+  for dataset in "${datasets[@]}"; do
     log "Backing up ZFS dataset: $dataset" "INFO"
-    local snapshot_name="${dataset}@${timestamp}_backup"
-    local backup_name="${backup_dir}/${schedule_type}/${timestamp}_${dataset//\//_}.zfs"
+    local snapshot_name="${dataset}@${timestamp}_${schedule_type}_backup"
+    local backup_name="${backup_dir}/${schedule_type}/${timestamp}_${schedule_type}_${dataset//\//_}.zfs"
 
     if ! zfs snapshot "$snapshot_name"; then
       log "ZFS dataset $dataset snapshot failed. Exiting..." "ERROR"
@@ -93,16 +105,16 @@ backup_dataset() {
 }
 
 remove_old_backup() {
-  for dataset in $datasets; do
+  for dataset in "${datasets[@]}"; do
     local dataset_file_pattern="${dataset//\//_}.zfs"
     log "Applying retention policy for dataset $dataset ($schedule_type, keeping $retention backups)" "INFO"
 
-    # IMPORTANT: Only look for files (-type f), never directories
+    # NOTE: Only look for files (-type f), never directories
     mapfile -t DATASET_BACKUPS < <(find "$backup_dir/$schedule_type" \
       -maxdepth 1 -type f -name "*_${dataset_file_pattern}" | \
       sort -r)
 
-    # Debug
+    # DEBUG
     log "Files found for dataset $dataset:" "DEBUG"
     for file in "${DATASET_BACKUPS[@]}"; do
       log "  - $file" "DEBUG"
@@ -128,7 +140,7 @@ remove_old_backup() {
         continue
       fi
 
-      # Extra safety check
+      # NOTE: safety check
       if [ ! -f "$file" ]; then
         log "Not a regular file, skipping: $file" "WARN"
         continue
@@ -155,6 +167,10 @@ main() {
 	check_prerequisite
 	check_dir_file
 
+  acquire_lock
+
+  mkdir -p "$log_dir"
+  touch "$log_file"
 	log "Backup script started" "INFO"
 	log "Schedule type: $schedule_type" "INFO"
 
