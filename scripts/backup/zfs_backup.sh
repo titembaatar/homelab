@@ -85,18 +85,18 @@ backup_dataset() {
     local snapshot_name="${dataset}@${timestamp}_${schedule_type}_backup"
     local backup_name="${backup_dir}/${schedule_type}/${timestamp}_${schedule_type}_${dataset//\//_}.zfs"
 
-    if ! zfs snapshot "$snapshot_name"; then
+    if ! sudo zfs snapshot "$snapshot_name"; then
       log "ZFS dataset $dataset snapshot failed. Exiting..." "ERROR"
       exit 1
     fi
 
     log "Performing full backup of $snapshot_name" "INFO"
-    if ! zfs send "$snapshot_name" > "$backup_name"; then
+    if ! sudo zfs send "$snapshot_name" > "$backup_name"; then
       log "ZFS dataset $dataset send failed. Exiting..." "ERROR"
       exit 1
     fi
 
-    if ! zfs destroy "$snapshot_name"; then
+    if ! sudo zfs destroy "$snapshot_name"; then
       log "Could not remove snapshot $snapshot_name" "WARN"
     fi
 
