@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-check_prerequisite(){
-  local script="$HOME/personal/homelab/scripts/backup/zfs_backup.sh"
-  local config="$HOME/personal/homelab/scripts/backup/config.yaml"
+config="$HOME/personal/homelab/scripts/backup/config.yaml"
+script="$HOME/personal/homelab/scripts/backup/zfs_backup.sh"
 
+check_prerequisite(){
   if ! command -v yq >/dev/null 2>&1; then
     sudo apt update && sudo apt install yq -y
   fi
@@ -25,7 +25,6 @@ check_prerequisite(){
 }
 
 setup_cron(){
-  local config="$HOME/personal/homelab/scripts/backup/config.yaml"
   local tmp_cron
   tmp_cron=$(mktemp)
   trap 'rm -f "$tmp_cron"' EXIT
