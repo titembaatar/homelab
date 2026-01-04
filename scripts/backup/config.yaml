@@ -5,7 +5,6 @@ log_retention: 20
 datasets:
   - "vault/files"
   - "flash/docker"
-  - "flash/moge_khatun"
 
 backup_schedule:
   hourly:
