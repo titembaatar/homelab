@@ -5,7 +5,7 @@ config="$HOME/personal/homelab/scripts/backup/config.yaml"
 script="$HOME/personal/homelab/scripts/backup/zfs_backup.sh"
 
 check_prerequisite(){
-  if ! command -v yq >/dev/null 2>&1; then
+  if ! command -v yq; then
     sudo apt update && sudo apt install yq -y
   fi
 
@@ -14,13 +14,13 @@ check_prerequisite(){
     exit 1
   fi
 
+  if [ ! -x $script ]; then
+    chmod +x "$script"
+  fi
+
   if [ ! -f $config ]; then
     echo "[ERROR] No config found."
     exit 1
-  fi
-
-  if [ ! -x $script ]; then
-    chmod +x "$script"
   fi
 }
 
