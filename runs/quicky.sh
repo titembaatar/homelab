@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-scripts_path="$HOME/personal/homelab/scripts/remote"
+scripts_path="$HOME/personal/homelab/scripts"
+remote_scripts="$scripts_path/remote"
 
 workers=(
   "worker1"
@@ -27,18 +28,20 @@ network_services=(
 
 for worker in "${workers[@]}"; do
   for script in "${setup_scripts[@]}"; do
-    homelab $worker $scripts_path/$script
+    homelab $worker $remote_scripts/$script
   done
 done
 
-homelab worker1 $scripts_path/docker_service.sh stack_arr servarr
+homelab worker1 $remote_scripts/docker_service.sh stack_arr servarr
 
 for service in "${independant_services[@]}"; do
-  homelab worker2 $scripts_path/docker_service.sh $service
+  homelab worker2 $remote_scripts/docker_service.sh $service
 done
 
 for service in "${network_services[@]}"; do
-  homelab worker3 $scripts_path/docker_service.sh $service
+  homelab worker3 $remote_scripts/docker_service.sh $service
 done
 
-homelab nas $scripts_path/backup_setup.sh
+homelab nas $remote_scripts/backup_setup.sh
+
+$scripts_path/tailscale/setup.sh
