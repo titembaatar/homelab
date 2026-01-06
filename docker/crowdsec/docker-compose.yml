@@ -1,0 +1,17 @@
+services:
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec
+    restart: unless-stopped
+    ports:
+      - 8081:8080
+    environment:
+      COLLECTIONS: crowdsecurity/caddy crowdsecurity/sshd crowdsecurity/linux
+      TZ: ${TZ}
+      UID: ${PUID}
+      GID: ${PGID}
+    volumes:
+      - /mnt/docker/crowdsec/data:/var/lib/crowdsec/data
+      - /mnt/docker/crowdsec:/etc/crowdsec
+      - /mnt/docker/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - /mnt/docker/caddy/logs:/var/log/caddy:ro
