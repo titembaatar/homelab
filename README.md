@@ -22,6 +22,10 @@ chmod +x $HOME/personal/homelab/runs/quicky.sh
 $HOME/personal/homelab/runs/quicky.sh
 ```
 
+> [!WARNING]
+>
+> check [docs/network.md](./docs/network.md) because it needs some manual steps for networking.
+
 ## backup jobs
 Must run to initiate and whenever there is a change in the [config.yaml](./scripts/backup/config.yaml) :
 ```bash
