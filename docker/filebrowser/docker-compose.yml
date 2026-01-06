@@ -6,9 +6,9 @@ services:
     ports:
       - 8088:80
     environment:
-      TZ: "Europe/Paris"
-      UMASK: 002
-      FILEBROWSER_ADMIN_PASSWORD: "vqMxUktQFZ8mKEgW9B"
+      TZ: ${TZ}
+      UMASK: ${UMASK}
+      FILEBROWSER_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     volumes:
       - /mnt/files:/srv
       - $HOME/docker/filebrowser:/home/filebrowser/data
