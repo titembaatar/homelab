@@ -86,6 +86,26 @@ services:
     networks:
       - servarr
 
+  qui:
+    container_name: qui
+    image: ghcr.io/autobrr/qui:v1.12.0
+    restart: unless-stopped
+    ports:
+      - 7476:7476
+    environment:
+      QUI__DATA_DIR: /data
+      QUI__LOG_PATH: /logs
+      QUI__LOG_LEVEL: DEBUG
+      QUI__SESSION_SECRET_FILE: /run/secrets/qui-session
+    secrets:
+      - qui-session
+    volumes:
+      - /mnt/docker/qui/config:/config
+      - /mnt/docker/qui/logs:/logs
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
   cross-seed:
     container_name: cross-seed
     image: ghcr.io/cross-seed/cross-seed:6
@@ -309,5 +329,7 @@ secrets:
     file: "../../secrets/qbit-username"
   qbit-password:
     file: "../../secrets/qbit-password"
+  qui-session:
+    file: "../../secrets/qui-session"
   wireguard-private-key:
     file: "../../secrets/wireguard-private-key"
