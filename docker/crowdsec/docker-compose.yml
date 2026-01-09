@@ -14,4 +14,4 @@ services:
       - /mnt/docker/crowdsec/data:/var/lib/crowdsec/data
       - /mnt/docker/crowdsec:/etc/crowdsec
       - /mnt/docker/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
-      - /mnt/docker/caddy/logs:/var/log/caddy:ro
+      - /mnt/docker/caddy/logs:/var/log/caddy

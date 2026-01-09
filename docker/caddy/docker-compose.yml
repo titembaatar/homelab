@@ -19,4 +19,5 @@ services:
       - /mnt/docker/caddy/Caddyfile:/etc/caddy/Caddyfile
       - /mnt/docker/caddy/data:/data
       - /mnt/docker/caddy/config:/config
+      - /mnt/docker/caddy/logs:/var/log/caddy
       - /mnt/docker/caddy/geopip:/usr/share/GeoIP
