@@ -2,8 +2,11 @@ services:
   radicale:
     container_name: radicale
     image: tomsquest/docker-radicale:latest
-    init: true
+    restart: unless-stopped
+    ports:
+      - 5232:5232
     read_only: true
+    init: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -13,15 +16,12 @@ services:
       - SETGID
       - CHOWN
       - KILL
+    environment:
+      TAKE_FILE_OWNERSHIP: false
+    volumes:
+      - /mnt/docker/radicale/data:/data
+      - /mnt/docker/radicale/config:/config:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5232"]
       interval: 30s
       retries: 3
-    restart: unless-stopped
-    ports:
-      - 5232:5232
-    environment:
-      - TAKE_FILE_OWNERSHIP=false
-    volumes:
-      - /mnt/docker/radicale/data:/data
-      - /mnt/docker/radicale/config:/config:ro
