@@ -3,7 +3,7 @@ services:
     container_name: caddy
     build: .
     # image: caddy:latest
-    restart: unless-stopped
+    restart: always
     ports:
       - 80:80
       - 443:443
