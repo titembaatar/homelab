@@ -283,7 +283,5 @@ secrets:
     file: "../../secrets/qbit-username"
   qbit-password:
     file: "../../secrets/qbit-password"
-  qui-session:
-    file: "../../secrets/qui-session"
   wireguard-private-key:
     file: "../../secrets/wireguard-private-key"
