@@ -244,20 +244,19 @@ services:
     networks:
       - servarr
 
-  notifiarr:
-    container_name: notifiarr
-    image: golift/notifiarr
+  profilarr:
+    container_name: profilarr
+    image: santiagosayshey/profilarr:latest
     restart: unless-stopped
     ports:
-      - 5454:5454
+      - 6868:6868
     environment:
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
+      UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/notifiarr/config:/config:rw
-      - /var/run/utmp:/var/run/utmp
-      - /etc/machine-id:/etc/machine-id
+      - /mnt/docker/profilarr/config:/config
     networks:
       - servarr
 
