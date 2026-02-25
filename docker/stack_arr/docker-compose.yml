@@ -221,7 +221,7 @@ services:
 
   seerr:
     container_name: seerr
-    image: ghcr.io/hotio/seerr:release-2.7.3
+    image: ghcr.io/hotio/seerr:release-v3
     restart: unless-stopped
     ports:
       - 5055:5055
