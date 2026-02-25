@@ -19,16 +19,13 @@ services:
       VPN_CONF: wg0
       VPN_PROVIDER: proton
       VPN_LAN_NETWORK: 10.0.0.0/24
+      VPN_LAN_LEAK_ENABLED: ${FW_PORT}
       VPN_AUTO_PORT_FORWARD: false
-      VPN_LAN_LEAK_ENABLED: false
       VPN_HEALTHCHECK_ENABLED: true
-      VPN_KEEP_LOCAL_DNS: false
-      VPN_FIREWALL_TYPE: auto
-      PRIVOXY_ENABLED: false
-      UNBOUND_ENABLED: false
     volumes:
       - /mnt/docker/nzbget/config:/config:rw
-      - /mnt/data:/data:rw
+      - /mnt/data/usenet:/data/usenet
+      - /mnt/data/media:/data/media
     networks:
       - servarr
 
