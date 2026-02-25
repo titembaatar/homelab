@@ -61,35 +61,31 @@ services:
 
   qui:
     container_name: qui
-    image: ghcr.io/autobrr/qui:v1.12.0
+    image: ghcr.io/autobrr/qui:v1.13.1
     restart: unless-stopped
     ports:
       - 7476:7476
     environment:
       QUI__DATA_DIR: /data
-      QUI__LOG_PATH: /logs
       QUI__LOG_LEVEL: DEBUG
-      QUI__SESSION_SECRET_FILE: /run/secrets/qui-session
-    secrets:
-      - qui-session
     volumes:
       - /mnt/docker/qui/config:/config
-      - /mnt/docker/qui/logs:/logs
-      - /mnt/data:/data:rw
+      - /mnt/data/torrents:/data/torrents
+      - /mnt/data/media:/data/media
     networks:
       - servarr
 
-  cross-seed:
-    container_name: cross-seed
-    image: ghcr.io/cross-seed/cross-seed:6
+  autobrr:
+    container_name: autobrr
+    image: ghcr.io/autobrr/autobrr:latest
     restart: unless-stopped
-    command: daemon
     user: 1000:1000
     ports:
-      - 2468:2468
+      - 7474:7474
+    environment:
+      TZ: ${TZ}
     volumes:
-      - /mnt/docker/cross-seed/config:/config:rw
-      - /mnt/data/torrents:/data/torrents:rw
+      - /mnt/docker/autobrr/config:/config
     networks:
       - servarr
 
