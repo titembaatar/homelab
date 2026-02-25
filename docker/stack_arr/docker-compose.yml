@@ -121,33 +121,19 @@ services:
 
   slskd:
     container_name: slskd
-    image: slskd/slskd:0.24.1
+    image: slskd/slskd:0.24.3
     restart: unless-stopped
     environment:
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
+      SLSKD_API_KEY: ${SLSKD_API_KEY}
     volumes:
       - /mnt/docker/slskd/slskd.yml:/app/slskd.yml:ro
-      - /mnt/data:/data:rw
+      - /mnt/data/torrents/music/slskd:/data/torrents/music/slskd
+      - /mnt/data/media/music:/data/media/music
     network_mode: "service:gluetun"
-
-  soularr:
-    container_name: soularr
-    image: mrusse08/soularr
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ}
-      PUID: ${PUID}
-      PGID: ${PGID}
-      UMASK: ${UMASK}
-      SCRIPT_INTERVAL: 600
-    volumes:
-      - /mnt/docker/soularr/config/config.ini:/data/config.ini:ro
-      - /mnt/data:/data:rw
-    networks:
-      - servarr
 
   prowlarr:
     container_name: prowlarr
