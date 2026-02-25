@@ -1,0 +1,9 @@
+services:
+  vaultwarden:
+    container_name: vaultwarden
+    image: vaultwarden/server:latest
+    restart: unless-stopped
+    ports:
+      - 8800:80
+    volumes:
+      - /mnt/files/vaultwarden:/data
