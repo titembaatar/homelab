@@ -31,7 +31,7 @@ services:
 
   qbittorrent:
     container_name: qbittorrent
-    image: ghcr.io/hotio/qbittorrent:release-5.1.4
+    image: ghcr.io/hotio/qbittorrent:release-v5
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -49,37 +49,13 @@ services:
       VPN_CONF: wg0
       VPN_PROVIDER: proton
       VPN_LAN_NETWORK: 10.0.0.0/24
-      VPN_LAN_LEAK_ENABLED: false
-      VPN_AUTO_PORT_FORWARD: true
+      VPN_LAN_LEAK_ENABLED: ${FW_PORT}
+      VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
-      VPN_KEEP_LOCAL_DNS: false
-      VPN_FIREWALL_TYPE: auto
-      PRIVOXY_ENABLED: false
-      UNBOUND_ENABLED: false
     volumes:
       - /mnt/docker/qbittorrent/config:/config:rw
-      - /mnt/data:/data:rw
-    networks:
-      - servarr
-
-  qbit_manage:
-    container_name: qbit_manage
-    image: ghcr.io/hotio/qbitmanage:release-4.6.5
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ}
-      PUID: ${PUID}
-      PGID: ${PGID}
-      FILE__QBIT_USER: /run/secrets/qbit-username
-      FILE__QBIT_PASS: /run/secrets/qbit-password
-    secrets:
-      - qbit-username
-      - qbit-password
-    volumes:
-      - /mnt/docker/qbit_manage/config:/config:rw
-      - /mnt/data/torrents:/data/torrents:rw
-      - /mnt/docker/qbittorrent:/qbittorent:ro
-      - /mnt/docker/qbittorrent/config/data/BT_backup:/BT_backup:ro
+      - /mnt/data/torrents:/data/torrents
+      - /mnt/data/media:/data/media
     networks:
       - servarr
 
