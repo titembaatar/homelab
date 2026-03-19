@@ -1,0 +1,11 @@
+services:
+  search:
+    container_name: search
+    build:
+      context: .
+      args:
+        CB_USERNAME: ${CB_USERNAME}
+        CB_REPO: ${CB_REPO}
+    restart: unless-stopped
+    ports:
+      - "8087:8087"
