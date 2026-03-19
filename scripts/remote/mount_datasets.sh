@@ -1,23 +1,17 @@
 #!/usr/bin/env bash
-set -e
 
-nas_ip="10.0.0.10"
+nfs_server_ip="10.0.0.8"
 mount_points=(
-    "/mnt/data:vault/data"
-    "/mnt/files:vault/files"
-    "/mnt/docker:flash/docker"
+    "/mnt/data"
+    "/mnt/files"
+    "/mnt/docker"
 )
 
 sudo apt update && sudo apt install -y nfs-common
 
 for mount_point in "${mount_points[@]}"; do
-    local_dir="${mount_point%%:*}"
-    dataset="${mount_point##*:}"
-
-    sudo mkdir -p "$local_dir"
-
-    fstab_entry="$nas_ip:/$dataset $local_dir nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0"
-
+    sudo mkdir -p "$mount_point"
+    fstab_entry="$nfs_server_ip:$mount_point	$mount_point	nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0"
     if ! grep -q "$fstab_entry" /etc/fstab; then
         echo "$fstab_entry" | sudo tee -a /etc/fstab
     fi
