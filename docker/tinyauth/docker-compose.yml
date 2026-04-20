@@ -1,0 +1,14 @@
+services:
+  tinyauth:
+    container_name: tinyauth
+    image: ghcr.io/steveiliop56/tinyauth:v5
+    ports:
+      - "3000:3000"
+    environment:
+      - TINYAUTH_APPURL=https://auth.titem.top  # The domain for tinyauth itself
+      - TINYAUTH_AUTH_USERS=admin:$$2a$$10$$...    # Create your user/pass hash
+      - TINYAUTH_OIDC_CLIENTS_MYAPP_CLIENTID=my-secret-id
+      - TINYAUTH_OIDC_CLIENTS_MYAPP_CLIENTSECRETFILE=my-secret-key
+      - TINYAUTH_OIDC_CLIENTS_MYAPP_TRUSTEDREDIRECTURIS=https://search.titem.top
+    volumes:
+      - /mnt/docker/tinyauth/data:/data
