@@ -25,11 +25,7 @@ chmod g+s /vault/data /vault/files /flash/docker
 ### LXC config
 The LXC must be **Privileged** and features enabled:
 ```bash
-pct set 100 -features nesting=1,nfs=1
-pct set 100 -mp0 /vault/data,mp=/vault/data
-pct set 100 -mp1 /vault/files,mp=/vault/files
-pct set 100 -mp2 /flash/docker,mp=/flash/docker
-pct stop 100 && pct start 100
+pct set 100 -features nesting=1,mount=nfs -mp0 /vault/data,mp=/vault/data -mp1 /vault/files,mp=/vault/files -mp2 /flash/docker,mp=/flash/docker
 ```
 
 ### NFS server
