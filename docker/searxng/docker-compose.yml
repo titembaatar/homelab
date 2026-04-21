@@ -1,0 +1,20 @@
+name: searxng
+services:
+  core:
+    container_name: searxng-core
+    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    restart: always
+    ports:
+      - ${SEARXNG_PORT:-8080}:${SEARXNG_PORT:-8080}
+    env_file: ./.env
+    volumes:
+      - /mnt/docker/searxng/config:/etc/searxng:Z
+      - /mnt/docker/searxng/data:/var/cache/searxng
+
+  valkey:
+    container_name: searxng-valkey
+    image: docker.io/valkey/valkey:9-alpine
+    command: valkey-server --save 30 1 --loglevel warning
+    restart: always
+    volumes:
+      - /mnt/docker/searxng/valkey_data:/data
