@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+SSH_TARGETS=( nas worker1 worker2 worker3)
+HOMELAB_DIR="$HOME/personal/homelab"
+
+for ssh_target in "${SSH_TARGETS[@]}"; do
+	ssh "$ssh_target" "mkdir -p $HOMELAB_DIR"
+	if ! rsync -avz --delete -e "ssh" "$HOMELAB_DIR/" "$ssh_target:$HOMELAB_DIR"; then
+		echo  "[ERROR] sync failure for $ssh_target"
+	fi
+done
+
