@@ -13,11 +13,13 @@ Run to optimize the datasets :
 ```bash
 zfs set compression=lz4 vault flash
 zfs set atime=off vault flash
+zfs set xattr=sa vault flash
 zfs set recordsize=1M vault/data
-zfs set recordsize=128k vault/files flash/docker
+zfs set recordsize=16k vault/files flash/docker
+zfs set logbias=latency flash/docker
 
-chown -R 1000:1000 /vault/data /vault/files /flash/docker
-chmod -R 775 /vault/data /vault/files /flash/docker
+chown 1000:1000 /vault/data /vault/files /flash/docker
+chmod 0775 /vault/data /vault/files /flash/docker
 chmod g+s /vault/data /vault/files /flash/docker
 ```
 
@@ -32,9 +34,9 @@ pct set 100 -features nesting=1,mount=nfs -mp0 /vault/data,mp=/vault/data -mp1 /
 ```bash
 apk update && apk add nfs-utils
 cat <<EOF >> /etc/exports
-/mnt/data    10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
-/mnt/files   10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
-/mnt/docker  10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+/vault/data    10.0.0.0/24(rw,async,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+/vault/files   10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+/flash/docker  10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
 EOF
 exportfs -afv
 rc-update add nfs
@@ -45,10 +47,10 @@ rc-service nfs start
 install `nfs-utils` then run:
 ```bash
 sudo mkdir -p /mnt/{data,files,docker}
-cat <<EOF >> /etc/exports
-10.0.0.8:/mnt/data    /mnt/data   nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0
-10.0.0.8:/mnt/files   /mnt/files  nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0
-10.0.0.8:/mnt/docker  /mnt/docker nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0
+cat <<EOF >> /etc/fstab
+10.0.0.10:/vault/data    /mnt/data   nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0
+10.0.0.10:/vault/files   /mnt/files  nfs rw,defaults,hard,_netdev,noatime,nodiratime 0 0
+10.0.0.10:/flash/docker  /mnt/docker nfs rw,defaults,hard,_netdev,noatime,nodiratime 0 0
 EOF
 sudo systemctl daemon-reload
 sudo mount -a
