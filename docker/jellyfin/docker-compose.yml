@@ -1,0 +1,17 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - 8096:8096/tcp
+      - 7359:7359/udp
+    volumes:
+      - /vault/data/media:/data:ro
+      - /flash/docker/jellyfin/config:/config
+      - /flash/docker/jellyfin/cache:/cache
+      - /tmp/jellyfin-transcode:/tmp/jellyfin-transcode
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    devices:
+      - /dev/dri:/dev/dri
