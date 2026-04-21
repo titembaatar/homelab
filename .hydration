@@ -2,8 +2,10 @@
 
 tmux new-window -dn scratch
 tmux new-window -dn docker
-tmux send-keys -t :docker "cd /mnt/docker" C-m
 tmux new-window -dn caddy
-tmux send-keys -t :caddy "cd /mnt/docker/caddy; nvim Caddyfile" C-m
+
+tmux send-keys -t :docker "ssh -t nas 'cd /flash/docker; sh -l'" C-m
+tmux send-keys -t :caddy "nvim /mnt/docker/caddy/Caddyfile" C-m
+
 clear
 nvim
