@@ -1,7 +1,7 @@
 services:
   nzbget:
     container_name: nzbget
-    image: ghcr.io/hotio/nzbget:release-25.4
+    image: ghcr.io/hotio/nzbget:release-26.1
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -61,7 +61,7 @@ services:
 
   qui:
     container_name: qui
-    image: ghcr.io/autobrr/qui:v1.13.1
+    image: ghcr.io/hotio/qui:release-v1
     restart: unless-stopped
     ports:
       - 7476:7476
@@ -121,23 +121,23 @@ services:
 
   slskd:
     container_name: slskd
-    image: slskd/slskd:0.24.3
+    image: slskd/slskd:0.25.1
     restart: unless-stopped
     environment:
       TZ: ${TZ}
-      PUID: ${PUID}
-      PGID: ${PGID}
+      # PUID: ${PUID}
+      # PGID: ${PGID}
       UMASK: ${UMASK}
       SLSKD_API_KEY: ${SLSKD_API_KEY}
     volumes:
       - /mnt/docker/slskd/slskd.yml:/app/slskd.yml:ro
       - /mnt/data/torrents/music/slskd:/data/torrents/music/slskd
-      - /mnt/data/media/music:/data/media/music
+      - /mnt/data/media/music:/data/media/music:ro
     network_mode: "service:gluetun"
 
   prowlarr:
     container_name: prowlarr
-    image: ghcr.io/hotio/prowlarr:release-2.3.0.5236
+    image: ghcr.io/hotio/prowlarr:release-2.3.5.5327
     restart: unless-stopped
     ports:
       - 9696:9696
@@ -153,7 +153,7 @@ services:
 
   sonarr:
     container_name: sonarr
-    image: ghcr.io/hotio/sonarr:release-4.0.16.2944
+    image: ghcr.io/hotio/sonarr:release-4.0.17.2952
     restart: unless-stopped
     ports:
       - 8989:8989
@@ -168,9 +168,26 @@ services:
     networks:
       - servarr
 
+  fr-sonarr:
+    container_name: fr-sonarr
+    image: ghcr.io/hotio/sonarr:release-4.0.17.2952
+    restart: unless-stopped
+    ports:
+      - 8988:8989
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: ${UMASK}
+    volumes:
+      - /mnt/docker/fr-sonarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
   radarr:
     container_name: radarr
-    image: ghcr.io/hotio/radarr:release-6.0.4.10291
+    image: ghcr.io/hotio/radarr:release-6.1.1.10360
     restart: unless-stopped
     ports:
       - 7878:7878
@@ -181,6 +198,23 @@ services:
       UMASK: ${UMASK}
     volumes:
       - /mnt/docker/radarr/config:/config:rw
+      - /mnt/data:/data:rw
+    networks:
+      - servarr
+
+  fr-radarr:
+    container_name: fr-radarr
+    image: ghcr.io/hotio/radarr:release-6.1.1.10360
+    restart: unless-stopped
+    ports:
+      - 7879:7878
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: ${UMASK}
+    volumes:
+      - /mnt/docker/fr-radarr/config:/config:rw
       - /mnt/data:/data:rw
     networks:
       - servarr
@@ -204,7 +238,7 @@ services:
 
   bazarr:
     container_name: bazarr
-    image: ghcr.io/hotio/bazarr:release-1.5.3
+    image: ghcr.io/hotio/bazarr:release-v1
     restart: unless-stopped
     ports:
       - 6767:6767
@@ -262,7 +296,7 @@ services:
 
   tautulli:
     container_name: tautulli
-    image: ghcr.io/hotio/tautulli:release-2.16.0
+    image: ghcr.io/hotio/tautulli:release-v2
     restart: unless-stopped
     ports:
       - 8181:8181
