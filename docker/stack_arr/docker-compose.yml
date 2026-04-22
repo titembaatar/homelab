@@ -273,6 +273,22 @@ services:
     networks:
       - servarr
 
+  fr-seerr:
+    container_name: fr-seerr
+    image: ghcr.io/hotio/seerr:release-v3
+    restart: unless-stopped
+    ports:
+      - 5056:5055
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: ${UMASK}
+    volumes:
+      - /mnt/docker/fr-seerr/config:/config
+    networks:
+      - servarr
+
   pasta:
     container_name: pasta
     image: cglatot/pasta:2.2.2
