@@ -66,8 +66,12 @@ services:
     ports:
       - 7476:7476
     environment:
-      QUI__DATA_DIR: /data
-      QUI__LOG_LEVEL: DEBUG
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: ${UMASK}
+      QUI__DATA_DIR: /config
+      # QUI__LOG_LEVEL: DEBUG
     volumes:
       - /mnt/docker/qui/config:/config
       - /mnt/data/torrents:/data/torrents
