@@ -1,3 +1,3 @@
 /vault/data    10.0.0.0/24(rw,async,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
-/vault/files   10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
-/flash/docker  10.0.0.0/24(rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+/vault/files   10.0.0.0/24(rw,async,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
+/flash/docker  10.0.0.0/24(rw,async,no_subtree_check,all_squash,anonuid=1000,anongid=1000)
