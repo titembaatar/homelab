@@ -1,16 +1,15 @@
 services:
   nzbget:
     container_name: nzbget
+    hostname: nzbget.internal
     image: ghcr.io/hotio/nzbget:release-26.1
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
-    sysctls:
-      - net.ipv4.conf.all.src_valid_mark=1
-      - net.ipv6.conf.all.disable_ipv6=1
     ports:
       - 6789:6789
     environment:
+      WEBUI_PORTS: 6789/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
@@ -23,7 +22,7 @@ services:
       VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /mnt/docker/nzbget/config:/config:rw
+      - /home/titem/docker/nzbget/config:/config
       - /mnt/data/usenet:/data/usenet
       - /mnt/data/media:/data/media
     networks:
@@ -31,13 +30,11 @@ services:
 
   qbittorrent:
     container_name: qbittorrent
-    image: ghcr.io/hotio/qbittorrent:release-v5
+    hostname: qbit.internal
+    image: ghcr.io/hotio/qbittorrent:release-5.1.4
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
-    sysctls:
-      - net.ipv4.conf.all.src_valid_mark=1
-      - net.ipv6.conf.all.disable_ipv6=1
     ports:
       - 8080:8080
     environment:
@@ -45,6 +42,8 @@ services:
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
+      WEBUI_PORTS: 8080/tcp
+      LIBTORRENT: v1
       VPN_ENABLED: true
       VPN_CONF: wg0
       VPN_PROVIDER: proton
@@ -53,7 +52,7 @@ services:
       VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /mnt/docker/qbittorrent/config:/config:rw
+      - /home/titem/docker/qbittorrent/config:/config
       - /mnt/data/torrents:/data/torrents
       - /mnt/data/media:/data/media
     networks:
@@ -61,11 +60,12 @@ services:
 
   qui:
     container_name: qui
-    image: ghcr.io/hotio/qui:release-v1
+    image: ghcr.io/hotio/qui:release-1.17.0
     restart: unless-stopped
     ports:
       - 7476:7476
     environment:
+      WEBUI_PORTS: 7476/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
@@ -73,7 +73,7 @@ services:
       QUI__DATA_DIR: /config
       # QUI__LOG_LEVEL: DEBUG
     volumes:
-      - /mnt/docker/qui/config:/config
+      - /home/titem/docker/qui/config:/config
       - /mnt/data/torrents:/data/torrents
       - /mnt/data/media:/data/media
     networks:
@@ -89,55 +89,39 @@ services:
     environment:
       TZ: ${TZ}
     volumes:
-      - /mnt/docker/autobrr/config:/config
-    networks:
-      - servarr
-
-  gluetun:
-    container_name: gluetun
-    image: qmcgaw/gluetun:v3.41.0
-    restart: unless-stopped
-    cap_add:
-      - NET_ADMIN
-    devices:
-      - /dev/net/tun:/dev/net/tun
-    ports:
-      - 8888:8888/tcp # HTTP proxy
-      - 8388:8388/tcp # Shadowsocks
-      - 8388:8388/udp # Shadowsocks
-      - 5030:5030     #slskd
-      - 5031:5031     #slskd
-      - 50300:50300   #slksd
-    environment:
-      TZ: ${TZ}
-      PUID: ${PUID}
-      PGID: ${PGID}
-      VPN_SERVICE_PROVIDER: protonvpn
-      VPN_TYPE: wireguard
-      WIREGUARD_PRIVATE_KEY_SECRETFILE: /run/secrets/wireguard-private-key
-      SERVER_COUNTRIES: France
-    secrets:
-      - wireguard-private-key
-    volumes:
-      - /mnt/docker/gluetun/config:/gluetun:rw
+      - /home/titem/docker/autobrr/config:/config
     networks:
       - servarr
 
   slskd:
     container_name: slskd
-    image: slskd/slskd:0.25.1
-    restart: unless-stopped
+    hostname: slskd.internal
+    image: ghcr.io/hotio/slskd:release-0.25.1
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "5030:5030"
+      - "5031:5031"
     environment:
+      WEBUI_PORTS: 5030/tcp,5031/tcp
       TZ: ${TZ}
-      # PUID: ${PUID}
-      # PGID: ${PGID}
+      PUID: ${PUID}
+      PGID: ${PGID}
       UMASK: ${UMASK}
       SLSKD_API_KEY: ${SLSKD_API_KEY}
+      VPN_ENABLED: true
+      VPN_CONF: wg0
+      VPN_PROVIDER: proton
+      VPN_LAN_NETWORK: 10.0.0.0/24
+      VPN_LAN_LEAK_ENABLED: ${FW_PORT}
+      VPN_AUTO_PORT_FORWARD: false
+      VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /mnt/docker/slskd/slskd.yml:/app/slskd.yml:ro
+      - /home/titem/docker/slskd/config:/config
       - /mnt/data/torrents/music/slskd:/data/torrents/music/slskd
       - /mnt/data/media/music:/data/media/music:ro
-    network_mode: "service:gluetun"
+    networks:
+      - servarr
 
   prowlarr:
     container_name: prowlarr
@@ -146,12 +130,13 @@ services:
     ports:
       - 9696:9696
     environment:
+      WEBUI_PORTS: 9696/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/prowlarr/config:/config:rw
+      - /home/titem/docker/prowlarr/config:/config
     networks:
       - servarr
 
@@ -162,13 +147,14 @@ services:
     ports:
       - 8989:8989
     environment:
+      WEBUI_PORTS: 8989/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/sonarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/sonarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
@@ -179,13 +165,14 @@ services:
     ports:
       - 8988:8989
     environment:
+      WEBUI_PORTS: 8988/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/fr-sonarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/fr-sonarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
@@ -196,13 +183,14 @@ services:
     ports:
       - 7878:7878
     environment:
+      WEBUI_PORTS: 7878/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/radarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/radarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
@@ -213,13 +201,14 @@ services:
     ports:
       - 7879:7878
     environment:
+      WEBUI_PORTS: 7879/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/fr-radarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/fr-radarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
@@ -230,62 +219,66 @@ services:
     ports:
       - 8686:8686
     environment:
+      WEBUI_PORTS: 8686/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/lidarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/lidarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
   bazarr:
     container_name: bazarr
-    image: ghcr.io/hotio/bazarr:release-v1
+    image: ghcr.io/hotio/bazarr:release-1.5.6
     restart: unless-stopped
     ports:
       - 6767:6767
     environment:
+      WEBUI_PORTS: 6767/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/bazarr/config:/config:rw
-      - /mnt/data:/data:rw
+      - /home/titem/docker/bazarr/config:/config
+      - /mnt/data:/data
     networks:
       - servarr
 
   seerr:
     container_name: seerr
-    image: ghcr.io/hotio/seerr:release-v3
+    image: ghcr.io/hotio/seerr:release-3.2.0
     restart: unless-stopped
     ports:
       - 5055:5055
     environment:
+      WEBUI_PORTS: 5055/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/seerr/config:/config
+      - /home/titem/docker/seerr/config:/config
     networks:
       - servarr
 
   fr-seerr:
     container_name: fr-seerr
-    image: ghcr.io/hotio/seerr:release-v3
+    image: ghcr.io/hotio/seerr:release-3.2.0
     restart: unless-stopped
     ports:
       - 5056:5055
     environment:
+      WEBUI_PORTS: 5056/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/fr-seerr/config:/config
+      - /home/titem/docker/fr-seerr/config:/config
     networks:
       - servarr
 
@@ -310,22 +303,24 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/profilarr/config:/config
+      - /home/titem/docker/profilarr/config:/config
     networks:
       - servarr
 
   tautulli:
     container_name: tautulli
-    image: ghcr.io/hotio/tautulli:release-v2
+    image: ghcr.io/hotio/tautulli:release-2.17.0
     restart: unless-stopped
     ports:
       - 8181:8181
     environment:
+      WEBUI_PORTS: 8181/tcp
       TZ: ${TZ}
       PUID: ${PUID}
       PGID: ${PGID}
+      UMASK: ${UMASK}
     volumes:
-      - /mnt/docker/tautulli/config:/config:rw
+      - /home/titem/docker/tautulli/config:/config
     networks:
       - servarr
 
