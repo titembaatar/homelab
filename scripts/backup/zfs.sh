@@ -7,7 +7,7 @@ DATASETS=(
 	flash/docker
 )
 BACKUP_DIR="/mnt/backup/zfs_backup"
-LOG_DIR="$BACKUP_DIR/log"
+LOGS_DIR="$BACKUP_DIR/log"
 LOG_RETENTION=50
 DATE=$(date '+%y%m%d_%H%M%S')
 LOG_FILE=$(mktemp)
@@ -30,7 +30,7 @@ log() {
 	printf '[%s] [%s] %s\n' "$date" "$level_display" "$msg" >> "$LOG_FILE"
 
 	if [[ $level == 'err' ]]; then
-		cp "$LOG_FILE" "$LOG_DIR/${DATE}_${FREQUENCY}_ERROR.log"
+		cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${FREQUENCY}_ERROR.log"
 		exit 1
 	fi
 }
@@ -70,11 +70,11 @@ for dataset in "${DATASETS[@]}"; do
 done
 
 log inf "Applying logs retention ($LOG_RETENTION)..."
-find "$LOG_DIR" -maxdepth=1 -type f -name "*.log" \
+find "$LOGS_DIR" -maxdepth 1 -type f -name "*.log" \
 	| sort \
 	| head -n -"$LOG_RETENTION" \
-	| xargs -r -d '\n' rm --
+	| xargs -r rm --
 log suc "Retention applied for logs."
 
-cp "$LOG_FILE" "$LOG_DIR/${DATE}_${FREQUENCY}_SUCCESS.log"
+cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${FREQUENCY}_SUCCESS.log"
 
