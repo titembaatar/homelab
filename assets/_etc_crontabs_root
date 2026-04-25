@@ -1,0 +1,5 @@
+0       6       *       *       *       /home/titem/personal/homelab/scripts/backup/zfs.sh daily
+15      6       *       *       0       /home/titem/personal/homelab/scripts/backup/zfs.sh weekly
+30      6       1       *       *       /home/titem/personal/homelab/scripts/backup/zfs.sh monthly
+45      6       1       1       *       /home/titem/personal/homelab/scripts/backup/zfs.sh yearly
+
