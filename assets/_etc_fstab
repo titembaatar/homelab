@@ -1,3 +1,4 @@
 10.0.0.10:/vault/data    /mnt/data   nfs rw,nfsvers=4.1,defaults,soft,_netdev,noatime,nodiratime 0 0
 10.0.0.10:/vault/files   /mnt/files  nfs rw,nfsvers=4.1,defaults,soft,_netdev,noatime,nodiratime 0 0
 10.0.0.10:/flash/docker  /mnt/docker nfs rw,nfsvers=4.1,defaults,soft,_netdev,noatime,nodiratime 0 0
+
