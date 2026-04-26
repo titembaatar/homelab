@@ -10,6 +10,7 @@ LOGS_DIR="$BACKUP_DIR/logs"
 LOG_RETENTION=50
 DATE=$(date '+%y%m%d_%H%M%S')
 LOG_FILE=$(mktemp)
+trap 'cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${DOCKER_HOST}_ERROR.log"' SIGINT
 trap 'rm -f "$LOG_FILE"' EXIT
 WARNINGS=0
 
