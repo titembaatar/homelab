@@ -89,15 +89,15 @@ else
 	ssh-copy-id -i "$ssh_key" "${MY_USER}@${NAS_IP}" >/dev/null 2>&1 || true
 fi
 
-PROFILE_FILE="${HOME_DIR}/.profile"
-[ ! -f "$PROFILE_FILE" ] && touch "$PROFILE_FILE"
+profile_file="${HOME_DIR}/.profile"
+[ ! -f "$profile_file" ] && touch "$profile_file"
 
-append_asset_to "${ASSETS_DIR}/_profile" "$PROFILE_FILE"
-chown "${MY_USER}:${MY_USER}" "$PROFILE_FILE"
+append_asset_to "${ASSETS_DIR}/_profile" "$profile_file"
+chown "${MY_USER}:${MY_USER}" "$profile_file"
 
-ln -sf "$PROFILE_FILE" "${HOME_DIR}/.bash_profile"
-ln -sf "$PROFILE_FILE" /root/.profile
-ln -sf "$PROFILE_FILE" /root/.bash_profile
+for file in "${HOME_DIR}/.bash_profile" /root/.profile /root/.bash_profile; do
+	ln -sf "$profile_file" "$file"
+done
 
 for service in $SERVICES; do
 	rc-update add "$service" default
