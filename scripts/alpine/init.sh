@@ -2,7 +2,7 @@
 
 MY_HOST=$(cat /etc/hostname)
 MY_USER=$(stat -c %U "$(tty)")
-HOME_DIR=$(grep "^${MY_USER}:" /etc/passwd | cut -d: -f6)
+HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 NAS_IP="10.0.0.10"
 
 DOCKER_DIR="${HOME_DIR}/docker"
@@ -13,32 +13,6 @@ COMPOSE_DIR="${HOMELAB_DIR}/docker"
 CONTAINERS=""
 STACKS=""
 SERVICES=""
-
-case "$MY_HOST" in
-	nas)
-		CONTAINERS="plex jellyfin"
-		STACKS="$CONTAINERS"
-		SERVICES="crond nfs docker"
-		;;
-	worker1)
-		CONTAINERS="nzbget qbittorrent qui autobrr slskd prowlarr sonarr \
-			fr-sonarr radarr fr-radarr lidarr bazarr seerr fr-seerr \
-			profilarr tautulli"
-		STACKS="stack_arr"
-		SERVICES="crond nfsmount docker"
-		;;
-	worker2)
-		CONTAINERS="bentopdf filebrowser immich radicale searxng \
-			vaultwarden"
-		STACKS="$CONTAINERS"
-		SERVICES="crond nfsmount docker"
-		;;
-	worker3)
-		CONTAINERS="caddy crowdsec pihole"
-		STACKS="$CONTAINERS"
-		SERVICES="crond nfsmount docker"
-		;;
-esac
 
 append_asset_to() {
 	asset="$1"
@@ -108,6 +82,9 @@ if [ "$MY_HOST" != "nas" ]; then
 		exit 1
 	fi
 fi
+
+. "${HOMELAB_DIR}/config/hosts.sh"
+get_host_config "$MY_HOST"
 
 apk update
 apk upgrade
