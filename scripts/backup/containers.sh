@@ -16,6 +16,9 @@ log_set_context "$DOCKER_HOST" "$LOGS_DIR"
 trap 'cp "$LOG_FILE" "$LOGS_DIR/${LOG_DATE}_${DOCKER_HOST}_ERROR.log"' INT
 trap 'rm -f "$LOG_FILE"' EXIT
 
+if [[ -z $DOCKER_HOST ]]; then
+	log err "Usage : $0 [HOSTNAME]"
+fi
 
 if ! mountpoint -q "$BACKUP_DIR"; then
     log err "$BACKUP_DIR is not mounted."
