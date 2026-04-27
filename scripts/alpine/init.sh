@@ -28,27 +28,6 @@ append_asset_to() {
 	done < "$asset"
 }
 
-start_service() {
-	service="$1"
-	rc-update add "$service" default
-	rc-service "$service" start
-}
-
-setup_ssh() {
-	ssh_dir="${HOME_DIR}/.ssh"
-	ssh_key="${ssh_dir}/${MY_HOST}"
-
-	mkdir -p "$ssh_dir"
-	[ -f "$ssh_key" ] || ssh-keygen -f "$ssh_key" -N ''
-
-	chown -R "${MY_USER}:${MY_USER}" "$ssh_dir"
-	chmod 700 "$ssh_dir"
-	chmod 644 "${ssh_key}.pub"
-	chmod 600 "${ssh_key}"
-
-	ssh-copy-id -i "$ssh_key" "${MY_USER}@${NAS_IP}" >/dev/null 2>&1 || true
-}
-
 rsync_container_config() {
 	container="$1"
 
@@ -58,17 +37,6 @@ rsync_container_config() {
 	rsync -avz --delete -e "ssh" \
 		"${NAS_IP}:/flash/docker/${container}/" \
 		"${DOCKER_DIR}/${container}/"
-}
-
-deploy_stack() {
-	stack="$1"
-	compose_file="${COMPOSE_DIR}/${stack}/docker-compose.yml"
-
-	if [ -f "$compose_file" ]; then
-		docker compose -f "$compose_file" up -d --remove-orphans
-	else
-		echo "[WARN ] $compose_file not found"
-	fi
 }
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -109,7 +77,16 @@ else
 
 	mount -a || echo "[WARN ] Couldn't mount NFS share to /mnt/"
 
-	setup_ssh
+	mkdir -p "$SSH_DIR"
+	ssh_key="${SSH_DIR}/${MY_HOST}"
+	[ -f "$ssh_key" ] || ssh-keygen -f "$ssh_key" -N ''
+
+	chown -R "${MY_USER}:${MY_USER}" "$SSH_DIR"
+	chmod 700 "$SSH_DIR"
+	chmod 644 "${ssh_key}.pub"
+	chmod 600 "${ssh_key}"
+
+	ssh-copy-id -i "$ssh_key" "${MY_USER}@${NAS_IP}" >/dev/null 2>&1 || true
 fi
 
 PROFILE_FILE="${HOME_DIR}/.profile"
@@ -123,7 +100,8 @@ ln -sf "$PROFILE_FILE" /root/.profile
 ln -sf "$PROFILE_FILE" /root/.bash_profile
 
 for service in $SERVICES; do
-	start_service "$service"
+	rc-update add "$service" default
+	rc-service "$service" start
 done
 
 if [ "$MY_HOST" != "nas" ]; then
@@ -134,6 +112,12 @@ if [ "$MY_HOST" != "nas" ]; then
 fi
 
 for stack in $STACKS; do
-	deploy_stack "$stack"
+	compose_file="${COMPOSE_DIR}/${stack}/docker-compose.yml"
+
+	if [ -f "$compose_file" ]; then
+		docker compose -f "$compose_file" up -d --remove-orphans
+	else
+		echo "[WARN ] $compose_file not found"
+	fi
 done
 
