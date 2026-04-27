@@ -2,39 +2,20 @@
 
 DOCKER_HOST="$1"
 
-HOME_DIR="/home/titem"
+HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
+HOMELAB_DIR="${HOME_DIR}/personal/homelab"
 COMPOSE_DIR="$HOME_DIR/personal/homelab/docker"
 VOLUME_DIR="$HOME_DIR/docker"
 BACKUP_DIR="/mnt/docker"
+
 LOGS_DIR="$BACKUP_DIR/logs"
 LOG_RETENTION=50
-DATE=$(date '+%y%m%d_%H%M%S')
-LOG_FILE=$(mktemp)
-trap 'cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${DOCKER_HOST}_ERROR.log"' SIGINT
+. "${HOMELAB_DIR}/utils/logs.sh"
+log_init
+log_set_context "$DOCKER_HOST" "$LOGS_DIR"
+trap 'cp "$LOG_FILE" "$LOGS_DIR/${LOG_DATE}_${DOCKER_HOST}_ERROR.log"' INT
 trap 'rm -f "$LOG_FILE"' EXIT
-WARNINGS=0
 
-log() {
-	level=$1
-	msg=$2
-	date=$(date '+%y%m%d.%H%M%S')
-	level_display=""
-
-	case $level in
-		inf) level_display="INFO " ;;
-		err) level_display="ERROR" ;;
-		war) level_display="WARN ";  (( WARNINGS+=1 ));;
-		suc) level_display="YATA!" ;;
-		*)   level_display="INFO " ;;
-	esac
-
-	printf '[%s] [%s] %s\n' "$date" "$level_display" "$msg" >> "$LOG_FILE"
-
-	if [[ $level == 'err' ]]; then
-		cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${DOCKER_HOST}_ERROR.log"
-		exit 1
-	fi
-}
 
 if ! mountpoint -q "$BACKUP_DIR"; then
     log err "$BACKUP_DIR is not mounted."
@@ -42,23 +23,8 @@ fi
 
 mkdir -p "$LOGS_DIR"
 
-CONTAINERS=()
-
-case $DOCKER_HOST in
-	worker1)
-		STACKS=(stack_arr)
-		CONTAINERS=(nzbget qbittorrent qui autobrr slskd prowlarr sonarr
-			fr-sonarr radarr fr-radarr lidarr bazarr seerr fr-seerr
-			profilarr tautulli)
-		;;
-	worker2)
-		STACKS=(bentopdf filebrowser immich radicale searxng vaultwarden)
-		;;
-	worker3)
-		STACKS=(caddy crowdsec pihole)
-		;;
-	*) log err "Usage: $0 (worker1|worker2|worker3). Used $0 $1" ;;
-esac
+. "${HOMELAB_DIR}/config/hosts.sh"
+get_host_config "$DOCKER_HOST"
 
 for stack in "${STACKS[@]}"; do
 	COMPOSE_FILE="${COMPOSE_DIR}/${stack}/docker-compose.yml"
@@ -117,17 +83,9 @@ for stack in "${STACKS[@]}"; do
 done
 
 log inf "Applying logs retention ($LOG_RETENTION)..."
-find "$LOGS_DIR" -maxdepth 1 -type f -name "*.log" \
-	| sort \
-	| head -n -"$LOG_RETENTION" \
-	| xargs -r rm --
+log_retention "$LOGS_DIR" "$LOG_RETENTION"
 log suc "Retention applied for logs"
 
-if (( WARNINGS > 0 )); then
-    log war "[$DOCKER_HOST] Backup complete with $WARNINGS warnings"
-    cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${DOCKER_HOST}_WARNING.log"
-    exit 1
-fi
-
 log suc "[$DOCKER_HOST] All containers backed up"
-cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${DOCKER_HOST}_SUCCESS.log"
+log_finish || exit 1
+
