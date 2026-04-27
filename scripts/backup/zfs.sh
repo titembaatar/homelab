@@ -2,38 +2,18 @@
 
 FREQUENCY=$1
 
-DATASETS=(
-	vault/files
-	flash/docker
-)
-BACKUP_DIR="/mnt/backup/zfs_backup"
-LOGS_DIR="$BACKUP_DIR/log"
-LOG_RETENTION=50
+HOMELAB_DIR="$(getent passwd 1000 | cut -d: -f6)/personal/homelab"
 DATE=$(date '+%y%m%d_%H%M%S')
-LOG_FILE=$(mktemp)
+BACKUP_DIR="/mnt/backup/zfs_backup"
+
+LOGS_DIR="$BACKUP_DIR/logs"
+LOG_RETENTION=50
+. "${HOMELAB_DIR}/utils/logs.sh"
+log_init
+log_set_context "$FREQUENCY" "$LOGS_DIR"
 trap 'rm -f "$LOG_FILE"' EXIT
 
-log() {
-	level=$1
-	msg=$2
-	date=$(date '+%y%m%d.%H%M%S')
-	level_display=""
-
-	case $level in
-		inf) level_display="INFO " ;;
-		err) level_display="ERROR" ;;
-		war) level_display="WARN " ;;
-		suc) level_display="YATA!" ;;
-		*)   level_display="INFO " ;;
-	esac
-
-	printf '[%s] [%s] %s\n' "$date" "$level_display" "$msg" >> "$LOG_FILE"
-
-	if [[ $level == 'err' ]]; then
-		cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${FREQUENCY}_ERROR.log"
-		exit 1
-	fi
-}
+DATASETS="vault/files flash/docker"
 
 if [[ ! $FREQUENCY =~ ^(hourly|daily|weekly|monthly|yearly)$ ]]; then
 	log err "Usage: $0 (hourly|daily|weekly|monthly|yearly). Used $0 $1"
@@ -48,7 +28,7 @@ case $FREQUENCY in
 	*)       RETENTION=0  ;;
 esac
 
-for dataset in "${DATASETS[@]}"; do
+for dataset in $DATASETS; do
 	log inf "Backing up $dataset..."
 
 	snapshot="${dataset}@${DATE}_${FREQUENCY}_backup"
@@ -70,11 +50,8 @@ for dataset in "${DATASETS[@]}"; do
 done
 
 log inf "Applying logs retention ($LOG_RETENTION)..."
-find "$LOGS_DIR" -maxdepth 1 -type f -name "*.log" \
-	| sort \
-	| head -n -"$LOG_RETENTION" \
-	| xargs -r rm --
-log suc "Retention applied for logs."
+log_retention "$LOGS_DIR" "$LOG_RETENTION"
+log suc "Retention applied for logs"
 
-cp "$LOG_FILE" "$LOGS_DIR/${DATE}_${FREQUENCY}_SUCCESS.log"
+log_finish || exit 1
 
