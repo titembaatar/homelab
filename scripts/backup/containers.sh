@@ -29,8 +29,9 @@ mkdir -p "$LOGS_DIR"
 . "${HOMELAB_DIR}/config/hosts.sh"
 get_host_config "$DOCKER_HOST"
 
-for stack in "${STACKS[@]}"; do
+for stack in $STACKS; do
 	COMPOSE_FILE="${COMPOSE_DIR}/${stack}/docker-compose.yml"
+
 	if [[ ! -f $COMPOSE_FILE ]]; then
 		log war "[$stack] $COMPOSE_FILE does not exists"
 		continue
@@ -41,47 +42,42 @@ for stack in "${STACKS[@]}"; do
 		log war "[$stack] Shutdown failed"
 		continue
 	fi
-	log suc "[$stack] Shutdown complete"
 
-	log inf "[$stack] Backing up..."
-	if (( ${#CONTAINERS[@]} > 0 )); then
-		for container in "${CONTAINERS[@]}"; do
-			mkdir -p "$BACKUP_DIR/$container"
-			log inf "[$stack] [$container] Backing up..."
-			if ! rsync -avh --delete --progress --stats \
-				--exclude="**/Cache/**" \
-				--exclude="**/cache/**" \
-				--exclude="**/logs/**" \
-				--exclude="**/MediaCover/**" \
-				--exclude="**/images/**" \
-				--exclude="**/session_metadata/**" \
-				"$VOLUME_DIR/$container/" "$BACKUP_DIR/$container/"; then
-				log war "[$stack] [$container] Backup failed"
-				continue
-			fi
-			log suc "[$stack] [$container] Backup completed"
-		done
-	else
-		mkdir -p "$BACKUP_DIR/$stack"
-		if ! rsync -avh --delete --progress --stats \
-			--exclude="**/Cache/**" \
-			--exclude="**/cache/**" \
-			--exclude="**/logs/**" \
-			--exclude="**/MediaCover/**" \
-			--exclude="**/images/**" \
-			--exclude="**/session_metadata/**" \
-			"$VOLUME_DIR/$stack/" "$BACKUP_DIR/$stack/"; then
-				log war "[$stack] Backup failed"
-				continue
-		fi
+	log suc "[$stack] Shutdown complete"
+done
+
+while read -r container; do
+	if [[ ! -d "${VOLUME_DIR}/${container}" ]]; then
+		log war "[$container] Volume not found"
+		continue
 	fi
-	log suc "[$stack] Backup completed"
+
+	mkdir -p "$BACKUP_DIR/$container"
+	log inf "[$container] Backing up..."
+	if ! rsync -avh --delete --progress --stats \
+		--exclude="**/Cache/**" \
+		--exclude="**/cache/**" \
+		--exclude="**/logs/**" \
+		--exclude="**/MediaCover/**" \
+		--exclude="**/images/**" \
+		"$VOLUME_DIR/$container/" "$BACKUP_DIR/$container/"; then
+		log war "[$container] Backup failed"
+		continue
+	fi
+
+	log suc "[$container] Backup completed"
+done < <(find "$VOLUME_DIR" -mindepth 1 -maxdepth 1 -type d \
+	-exec basename {} \;)
+
+for stack in $STACKS; do
+	COMPOSE_FILE="${COMPOSE_DIR}/${stack}/docker-compose.yml"
 
 	log inf "[$stack] Restarting..."
 	if ! docker compose -f "$COMPOSE_FILE" up -d; then
 		 log war "[$stack] Restart failed"
 		continue
 	fi
+
 	log suc "[$stack] Restart completed"
 done
 
