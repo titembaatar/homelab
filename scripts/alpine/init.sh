@@ -51,7 +51,7 @@ if [ "$MY_HOST" != "nas" ]; then
 	fi
 fi
 
-. "${HOMELAB_DIR}/config/hosts.sh"
+. "${HOMELAB_DIR}/scripts/config/hosts.sh"
 get_host_config "$MY_HOST"
 
 apk update
