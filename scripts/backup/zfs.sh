@@ -8,7 +8,7 @@ BACKUP_DIR="/mnt/backup/zfs_backup"
 
 LOGS_DIR="$BACKUP_DIR/logs"
 LOG_RETENTION=50
-. "${HOMELAB_DIR}/utils/logs.sh"
+. "${HOMELAB_DIR}/scripts/utils/logs.sh"
 log_init
 log_set_context "$FREQUENCY" "$LOGS_DIR"
 trap 'rm -f "$LOG_FILE"' EXIT
