@@ -6,7 +6,7 @@ HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 NAS_IP="10.0.0.10"
 
 SSH_DIR="${HOME_DIR}/.ssh"
-DOCKER_DIR="${HOME_DIR}/docker"
+DOCKER_DIR="/docker"
 HOMELAB_DIR="${HOME_DIR}/personal/homelab"
 ASSETS_DIR="${HOMELAB_DIR}/assets"
 COMPOSE_DIR="${HOMELAB_DIR}/docker"

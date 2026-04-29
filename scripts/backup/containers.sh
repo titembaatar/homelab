@@ -4,8 +4,8 @@ DOCKER_HOST="$1"
 
 HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 HOMELAB_DIR="${HOME_DIR}/personal/homelab"
-COMPOSE_DIR="$HOME_DIR/personal/homelab/docker"
-VOLUME_DIR="$HOME_DIR/docker"
+COMPOSE_DIR="${HOME_DIR}/personal/homelab/docker"
+VOLUME_DIR="/docker"
 BACKUP_DIR="/mnt/docker"
 
 LOGS_DIR="$BACKUP_DIR/logs"
