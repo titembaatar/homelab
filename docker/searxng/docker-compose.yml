@@ -11,10 +11,10 @@ services:
       - /docker/searxng/config:/etc/searxng:Z
       - /docker/searxng/data:/var/cache/searxng
 
-  valkey:
-    container_name: searxng-valkey
-    image: docker.io/valkey/valkey:9-alpine
-    command: valkey-server --save 30 1 --loglevel warning
-    restart: always
-    volumes:
-      - /docker/searxng/valkey_data:/data
+  # valkey:
+  #   container_name: searxng-valkey
+  #   image: docker.io/valkey/valkey:9-alpine
+  #   command: valkey-server --save 30 1 --loglevel warning
+  #   restart: always
+  #   volumes:
+  #     - /docker/searxng/valkey_data:/data
