@@ -1,2 +1,3 @@
 PS1='\[\e[95m\]\u\[\e[0m\]@\[\e[93m\]\h\[\e[0m\] \[\e[96m\]\w\[\e[0m\] \$ '
 
+alias dps="docker ps --format '{{.Names}}\t{{.Status}}\t{{.Ports}}' | sed 's/0.0.0.0://g; s/\[::\]://g' | awk -F'\t' 'BEGIN {printf \"%-30s %-25s %-s\n\", \"NAMES\", \"STATUS\", \"PORTS\"} {n=split(\$3,p,\", \"); out=\"\"; delete s; for(i=1;i<=n;i++){if(!s[p[i]]++){out=(out==\"\"?\"\":out\", \")p[i]}} printf \"%-30s %-25s %-s\n\", \$1, \$2, out}'"
