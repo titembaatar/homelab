@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-DOCKER_HOST="$1"
+DOCKER_HOST=$(cat /etc/hostname)
 
 HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 HOMELAB_DIR="${HOME_DIR}/personal/homelab"
