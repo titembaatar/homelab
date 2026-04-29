@@ -19,8 +19,8 @@ services:
     environment:
       TAKE_FILE_OWNERSHIP: false
     volumes:
-      - /mnt/docker/radicale/data:/data
-      - /mnt/docker/radicale/config:/config:ro
+      - /docker/radicale/data:/data
+      - /docker/radicale/config:/config:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5232"]
       interval: 30s

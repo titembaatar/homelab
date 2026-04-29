@@ -11,7 +11,7 @@ services:
       UID: ${PUID}
       GID: ${PGID}
     volumes:
-      - /mnt/docker/crowdsec/data:/var/lib/crowdsec/data
-      - /mnt/docker/crowdsec:/etc/crowdsec
-      - /mnt/docker/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
-      - /mnt/docker/caddy/logs:/var/log/caddy
+      - /docker/crowdsec/data:/var/lib/crowdsec/data
+      - /docker/crowdsec:/etc/crowdsec
+      - /docker/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - /docker/caddy/logs:/var/log/caddy

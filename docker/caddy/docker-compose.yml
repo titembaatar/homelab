@@ -16,8 +16,8 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
       # ACME_STAGING_URL: https://acme-staging-v02.api.letsencrypt.org/directory
     volumes:
-      - /mnt/docker/caddy/Caddyfile:/etc/caddy/Caddyfile
-      - /mnt/docker/caddy/data:/data
-      - /mnt/docker/caddy/config:/config
-      - /mnt/docker/caddy/logs:/var/log/caddy
-      - /mnt/docker/caddy/geopip:/usr/share/GeoIP
+      - /docker/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - /docker/caddy/data:/data
+      - /docker/caddy/config:/config
+      - /docker/caddy/logs:/var/log/caddy
+      - /docker/caddy/geopip:/usr/share/GeoIP

@@ -22,7 +22,7 @@ services:
       VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /home/titem/docker/nzbget/config:/config
+      - /docker/nzbget/config:/config
       - /mnt/data/usenet:/data/usenet
       - /mnt/data/media:/data/media
     networks:
@@ -52,7 +52,7 @@ services:
       VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /home/titem/docker/qbittorrent/config:/config
+      - /docker/qbittorrent/config:/config
       - /mnt/data/torrents:/data/torrents
       - /mnt/data/media:/data/media
     networks:
@@ -73,7 +73,7 @@ services:
       QUI__DATA_DIR: /config
       # QUI__LOG_LEVEL: DEBUG
     volumes:
-      - /home/titem/docker/qui/config:/config
+      - /docker/qui/config:/config
       - /mnt/data/torrents:/data/torrents
       - /mnt/data/media:/data/media
     networks:
@@ -89,7 +89,7 @@ services:
     environment:
       TZ: ${TZ}
     volumes:
-      - /home/titem/docker/autobrr/config:/config
+      - /docker/autobrr/config:/config
     networks:
       - servarr
 
@@ -117,7 +117,7 @@ services:
       VPN_AUTO_PORT_FORWARD: false
       VPN_HEALTHCHECK_ENABLED: true
     volumes:
-      - /home/titem/docker/slskd/config:/config
+      - /docker/slskd/config:/config
       - /mnt/data/torrents/music/slskd:/data/torrents/music/slskd
       - /mnt/data/media/music:/data/media/music:ro
     networks:
@@ -136,7 +136,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/prowlarr/config:/config
+      - /docker/prowlarr/config:/config
     networks:
       - servarr
 
@@ -153,7 +153,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/sonarr/config:/config
+      - /docker/sonarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -171,7 +171,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/fr-sonarr/config:/config
+      - /docker/fr-sonarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -189,7 +189,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/radarr/config:/config
+      - /docker/radarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -207,7 +207,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/fr-radarr/config:/config
+      - /docker/fr-radarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -225,7 +225,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/lidarr/config:/config
+      - /docker/lidarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -243,7 +243,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/bazarr/config:/config
+      - /docker/bazarr/config:/config
       - /mnt/data:/data
     networks:
       - servarr
@@ -261,7 +261,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/seerr/config:/config
+      - /docker/seerr/config:/config
     networks:
       - servarr
 
@@ -278,7 +278,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/fr-seerr/config:/config
+      - /docker/fr-seerr/config:/config
     networks:
       - servarr
 
@@ -303,7 +303,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/profilarr/config:/config
+      - /docker/profilarr/config:/config
     networks:
       - servarr
 
@@ -320,7 +320,7 @@ services:
       PGID: ${PGID}
       UMASK: ${UMASK}
     volumes:
-      - /home/titem/docker/tautulli/config:/config
+      - /docker/tautulli/config:/config
     networks:
       - servarr
 

@@ -11,4 +11,4 @@ services:
       FILEBROWSER_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     volumes:
       - /mnt/files:/srv
-      - $HOME/docker/filebrowser:/home/filebrowser/data
+      - /docker/filebrowser:/home/filebrowser/data
