@@ -8,23 +8,11 @@ get_host_config() {
 			STACKS="plex jellyfin"
 			SERVICES="$DEFAULT_SERVICES nfs"
 			;;
-
 		worker1)
-			STACKS="stack_arr"
+			STACKS="stack_arr bentopdf immich radicale searxng \
+				vaultwarden caddy crowdsec"
 			SERVICES="$DEFAULT_SERVICES nfsmount"
 			;;
-
-		worker2)
-			STACKS="bentopdf filebrowser immich radicale \
-				searxng vaultwarden"
-			SERVICES="$DEFAULT_SERVICES nfsmount"
-			;;
-
-		worker3)
-			STACKS="caddy crowdsec pihole"
-			SERVICES="$DEFAULT_SERVICES nfsmount"
-			;;
-
 		*)
 			echo "[ERROR] Unknown host: $1" >&2
 			return 1
