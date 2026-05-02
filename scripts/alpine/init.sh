@@ -5,6 +5,8 @@ MY_USER=$(stat -c %U "$(tty)")
 HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 NAS_IP="10.0.0.10"
 
+CONFIG_DIR="${HOME_DIR}/.config"
+BTOP_DIR="${CONFIG_DIR}/btop"
 SSH_DIR="${HOME_DIR}/.ssh"
 DOCKER_DIR="/docker"
 HOMELAB_DIR="${HOME_DIR}/personal/homelab"
@@ -66,8 +68,11 @@ fi
 chsh -s /bin/bash "$MY_USER"
 addgroup "$MY_USER" docker
 
-mkdir -p "$HOMELAB_DIR" "$DOCKER_DIR"
-chown "${MY_USER}:${MY_USER}" "$HOMELAB_DIR" "$DOCKER_DIR"
+mkdir -p "$HOMELAB_DIR" "$DOCKER_DIR" "$BTOP_DIR/themes"
+chown -R "${MY_USER}:${MY_USER}" "$HOMELAB_DIR" "$DOCKER_DIR" "$CONFIG_DIR"
+
+ln -sf "${ASSETS_DIR}/btop.conf" "${BTOP_DIR}/btop.conf"
+ln -sf "${ASSETS_DIR}/btop_sarnai.theme" "${BTOP_DIR}/themes/sarnai.theme"
 
 if [ "$MY_HOST" = "nas" ]; then
 	append_asset_to "${ASSETS_DIR}/_etc_exports" /etc/exports
