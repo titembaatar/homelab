@@ -61,9 +61,10 @@ apk update
 apk upgrade
 apk add bash bash-completion docker docker-compose-cli nfs-utils rsync btop
 
-if [ "$MY_HOST" = "nas" ]; then
-	apk add zfs
-fi
+case $MY_HOST in
+	nas)     apk add zfs      ;;
+	worker1) apk add fail2ban ;;
+esac
 
 chsh -s /bin/bash "$MY_USER"
 addgroup "$MY_USER" docker
@@ -80,6 +81,8 @@ if [ "$MY_HOST" = "nas" ]; then
 	crontab "${ASSETS_DIR}/_etc_crontabs_root"
 	exportfs -afv
 else
+	append_asset_to "${ASSETS_DIR}/_etc_fail2ban_jail.d_homelab.conf" \
+		/etc/fail2ban/jail.d/homelab.conf
 	append_asset_to "${ASSETS_DIR}/_etc_fstab" /etc/fstab
 	crontab -u "$MY_USER" "${ASSETS_DIR}/_etc_crontabs_${MY_USER}"
 

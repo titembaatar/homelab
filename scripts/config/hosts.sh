@@ -11,7 +11,7 @@ get_host_config() {
 		worker1)
 			STACKS="stack_arr bentopdf immich radicale searxng \
 				vaultwarden caddy crowdsec"
-			SERVICES="$DEFAULT_SERVICES"
+			SERVICES="$DEFAULT_SERVICES fail2ban"
 			;;
 		*)
 			echo "[ERROR] Unknown host: $1" >&2
