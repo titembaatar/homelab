@@ -9,8 +9,8 @@ get_host_config() {
 			SERVICES="$DEFAULT_SERVICES nfs zfs-import zfs-mount"
 			;;
 		worker1)
-			STACKS="stack_arr bentopdf immich radicale searxng \
-				vaultwarden caddy crowdsec"
+			STACKS="stack_arr bentopdf immich radicale dufs searxng \
+				vaultwarden caddy crowdsec tinyauth"
 			SERVICES="$DEFAULT_SERVICES fail2ban"
 			;;
 		*)
