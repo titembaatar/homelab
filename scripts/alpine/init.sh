@@ -67,6 +67,7 @@ chown "${MY_USER}:${MY_USER}" "$HOMELAB_DIR" "$DOCKER_DIR"
 
 if [ "$MY_HOST" = "nas" ]; then
 	append_asset_to "${ASSETS_DIR}/_etc_exports" /etc/exports
+	append_asset_to "${ASSETS_DIR}/_etc_fstab_nas" /etc/fstab
 	crontab "${ASSETS_DIR}/_etc_crontabs_root"
 	exportfs -afv
 else
