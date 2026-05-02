@@ -1,12 +1,12 @@
 #!/usr/bin/env sh
 
-DEFAULT_SERVICES="crond docker nfsmount"
+DEFAULT_SERVICES="crond sshd docker nfsmount"
 
 get_host_config() {
 	case "$1" in
 		nas)
 			STACKS="plex jellyfin"
-			SERVICES="$DEFAULT_SERVICES nfs"
+			SERVICES="$DEFAULT_SERVICES nfs zfs-import zfs-mount"
 			;;
 		worker1)
 			STACKS="stack_arr bentopdf immich radicale searxng \
