@@ -5,12 +5,13 @@ tmux new-window -dn scratch
 
 tmux split-window -h -t :ssh
 
-tmux send-keys -t :ssh.1 "ssh nas 'clear'" C-m
-tmux send-keys -t :ssh.2 "ssh worker1 'clear'" C-m
+tmux send-keys -t :ssh.1 "ssh nas" C-m
+tmux send-keys -t :ssh.2 "ssh worker1" C-m
 
 tmux split-window -h
 tmux send-keys -t 2 "ssh -t worker1 'vim /docker/caddy/Caddyfile'" C-m
 tmux select-pane -t 1
+tmux resize-pane -t 1 -R 7
 
 clear
 nvim
