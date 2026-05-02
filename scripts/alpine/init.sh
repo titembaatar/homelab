@@ -57,7 +57,11 @@ get_host_config "$MY_HOST"
 
 apk update
 apk upgrade
-apk add bash bash-completion docker docker-compose-cli nfs-utils rsync
+apk add bash bash-completion docker docker-compose-cli nfs-utils rsync btop
+
+if [ "$MY_HOST" = "nas" ]; then
+	apk add zfs
+fi
 
 chsh -s /bin/bash "$MY_USER"
 addgroup "$MY_USER" docker
