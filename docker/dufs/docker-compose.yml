@@ -1,0 +1,17 @@
+services:
+  dufs:
+    container_name: dufs
+    image: sigoden/dufs
+    restart: always
+    ports:
+      - 2345:5000
+    environment:
+      DUFS_SERVE_PATH: /files
+      DUFS_ALLOW_ALL: false
+      DUFS_ALLOW_UPLOAD: false
+      DUFS_ALLOW_DELETE: false
+      DUFS_ALLOW_SYMLINK: false
+      DUFS_ALLOW_HASH: false
+      DUFS_ENABLE_CORS: false
+    volumes:
+      - /mnt/files:/files
