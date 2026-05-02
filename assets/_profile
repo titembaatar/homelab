@@ -5,3 +5,18 @@ else
 fi
 
 alias dps="docker ps --format 'table {{.State}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' | sed -E 's/,? ?\[::\]:[^, ]+//g; s/0.0.0.0://g'"
+
+. $(getent passwd 1000 | cut -d: -f6)/personal/homelab/scripts/config/hosts.sh
+get_host_config "$(cat /etc/hostname)"
+
+dck() {
+	case $1 in
+		up) suffix="up -d --remove-orphans" ;;
+		down) suffix="down" ;;
+	esac
+
+	for stack in $STACKS; do
+		docker compose -f "$HOME/personal/homelab/docker/${stack}/docker-compose.yml" $suffix
+	done
+}
+
