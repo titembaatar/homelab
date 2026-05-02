@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 
-DEFAULT_SERVICES="crond docker"
+DEFAULT_SERVICES="crond docker nfsmount"
 
 get_host_config() {
 	case "$1" in
@@ -11,7 +11,7 @@ get_host_config() {
 		worker1)
 			STACKS="stack_arr bentopdf immich radicale searxng \
 				vaultwarden caddy crowdsec"
-			SERVICES="$DEFAULT_SERVICES nfsmount"
+			SERVICES="$DEFAULT_SERVICES"
 			;;
 		*)
 			echo "[ERROR] Unknown host: $1" >&2
@@ -20,3 +20,5 @@ get_host_config() {
 	esac
 }
 
+export STACKS
+export SERVICES
