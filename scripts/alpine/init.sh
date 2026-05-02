@@ -95,10 +95,14 @@ profile_file="${HOME_DIR}/.profile"
 [ ! -f "$profile_file" ] && touch "$profile_file"
 
 append_asset_to "${ASSETS_DIR}/_profile" "$profile_file"
+ln -sf "$profile_file" /root/.profile
 chown "${MY_USER}:${MY_USER}" "$profile_file"
 
-for file in "${HOME_DIR}/.bash_profile" /root/.profile /root/.bash_profile; do
-	ln -sf "$profile_file" "$file"
+for dir in "${HOME_DIR}" /root; do
+	for file in .bash_profile .bashrc; do
+		echo "[[ -f $dir/.profile ]] && . $dir/.profile" > "$dir/$file"
+		[ "$dir" = "$HOME_DIR" ] && chown "${MY_USER}:${MY_USER}" "$dir/$file"
+	done
 done
 
 for service in $SERVICES; do
