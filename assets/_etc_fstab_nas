@@ -1,0 +1,2 @@
+10.0.0.19:/volume1/backup	/mnt/backup	nfs rw,defaults,soft,_netdev,noatime,nodiratime 0 0
+
