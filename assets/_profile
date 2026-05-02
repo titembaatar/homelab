@@ -5,6 +5,8 @@ else
 fi
 
 alias dps="docker ps --format 'table {{.State}}\t{{.Names}}\t{{.Status}}\t{{.Ports}}' | sed -E 's/,? ?\[::\]:[^, ]+//g; s/0.0.0.0://g'"
+alias dr="docker restart"
+alias dlogs="docker logs -f"
 
 . $(getent passwd 1000 | cut -d: -f6)/personal/homelab/scripts/config/hosts.sh
 get_host_config "$(cat /etc/hostname)"
