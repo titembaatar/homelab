@@ -4,7 +4,7 @@ HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
 SECRET_FILE="${HOME_DIR}/personal/homelab/secrets/ntfy-user-password"
 SECRET=$(cat "$SECRET_FILE")
 
-ntfy() {
+ntfy_msg() {
 	title=${1:-"no title"}
 	priority=${2:-"3"}
 	msg=${3:-"no message"}
@@ -23,8 +23,7 @@ ntfy() {
 ntfy_file() {
 	title=${1:-"no title"}
 	priority=${2:-"3"}
-	msg=${3:-"no message"}
-	file_path=$4
+	file_path=$3
 	file_name=$(basename "$file_path")
 
 	curl --retry 3 \
@@ -36,6 +35,5 @@ ntfy_file() {
 		-H "Email: titem@titem.top" \
 		-T "$file_path" \
 		-H "Filename: $file_name" \
-		-d "$msg" \
 		https://ntfy.titem.top/homelab
 }
