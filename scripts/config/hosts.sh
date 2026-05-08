@@ -10,7 +10,7 @@ get_host_config() {
 			;;
 		worker1)
 			STACKS="stack_arr bentopdf immich radicale dufs searxng \
-				vaultwarden caddy crowdsec tinyauth"
+				vaultwarden caddy crowdsec tinyauth ntfy"
 			SERVICES="$DEFAULT_SERVICES fail2ban"
 			;;
 		*)

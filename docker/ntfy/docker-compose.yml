@@ -1,0 +1,37 @@
+services:
+  ntfy:
+    container_name: ntfy
+    image: binwiederhier/ntfy
+    restart: always
+    command:
+      - serve
+    ports:
+      - 8880:80
+    user: ${UID}:${GID}
+    environment:
+      TZ: ${TZ}
+      NTFY_BASE_URL: ${NTFY_BASE_URL}
+      NTFY_BEHIND_PROXY: ${NTFY_BEHIND_PROXY}
+      NTFY_AUTH_FILE: ${NTFY_AUTH_FILE}
+      NTFY_AUTH_DEFAULT_ACCESS: ${NTFY_AUTH_DEFAULT_ACCESS}
+      NTFY_ENABLE_LOGIN: ${NTFY_ENABLE_LOGIN}
+      NTFY_REQUIRE_LOGIN: ${NTFY_REQUIRE_LOGIN}
+      NTFY_ATTACHMENT_CACHE_DIR: ${NTFY_ATTACHMENT_CACHE_DIR}
+      NTFY_CACHE_FILE: ${NTFY_CACHE_FILE}
+      NTFY_CACHE_DURATION: ${NTFY_CACHE_DURATION}
+      NTFY_SMTP_SENDER_ADDR: ${NTFY_SMTP_SENDER_ADDR}
+      NTFY_SMTP_SENDER_FROM: ${NTFY_SMTP_SENDER_FROM}
+      NTFY_SMTP_SENDER_USER: ${NTFY_SMTP_SENDER_USER}
+      NTFY_SMTP_SENDER_PASS: ${NTFY_SMTP_SENDER_PASS}
+      NTFY_AUTH_USERS: ${NTFY_AUTH_USERS}
+    volumes:
+      - /docker/ntfy/var:/var
+      - /docker/ntfy/etc:/etc/ntfy
+    healthcheck:
+        test: ["CMD-SHELL", "wget -q --tries=1 http://${IP}:8880/v1/health -O - | grep -Eo '\"healthy\"\\s*:\\s*true' || exit 1"]
+        interval: 60s
+        timeout: 10s
+        retries: 3
+        start_period: 40s
+    init: true
+
