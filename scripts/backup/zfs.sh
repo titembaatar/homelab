@@ -36,9 +36,18 @@ for dataset in $DATASETS; do
 	backup="${DATE}_${FREQUENCY}_${dataset_name}.zfs"
 	backup_path="$BACKUP_DIR/${FREQUENCY}/$backup"
 
-	zfs snapshot "$snapshot"              || log err "$dataset snapshot failed."
-	zfs send "$snapshot" > "$backup_path" || log err "$dataset send failed."
-	zfs destroy "$snapshot"               || log war "Could not remove snapshot $snapshot"
+	if ! zfs snapshot "$snapshot"; then
+		log err "$dataset snapshot failed."
+	fi
+
+	if ! zfs send "$snapshot" > "$backup_path"; then
+		log err "$dataset send failed."
+	fi
+
+	if zfs destroy "$snapshot"; then
+		log war "Could not remove snapshot $snapshot"
+	fi
+
 	log suc "$dataset backed up."
 
 	log inf "Applying $FREQUENCY retention ($RETENTION) for $dataset..."
