@@ -1,5 +1,14 @@
 #!/usr/bin/env sh
 
+HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
+HOMELAB_DIR="${HOME_DIR}/personal/homelab"
+. "${HOMELAB_DIR}/scripts/utils/ntfy.sh"
+
+PARENT_SCRIPT_BASENAME="${0##*/}"
+PARENT_SCRIPT_DIRNAME="${0%/*}"
+PARENT_SCRIPT_BASEDIRNAME="${PARENT_SCRIPT_DIRNAME##*/}"
+PARENT_SCRIPT="${PARENT_SCRIPT_BASEDIRNAME}/${PARENT_SCRIPT_BASENAME}"
+
 log_init() {
 	LOG_FILE=${LOG_FILE:-$(mktemp)}
 	LOG_DATE=$(date '+%y%m%d_%H%M%S')
@@ -27,7 +36,9 @@ log() {
 	printf '[%s] [%s] %s\n' "$now" "$tag" "$msg" >> "$LOG_FILE"
 
 	if [ "$level" = "err" ]; then
-		cp "$LOG_FILE" "$LOG_DIR/${LOG_DATE}_${LOG_CONTEXT}_ERROR.log"
+		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_ERROR.log"
+		cp "$LOG_FILE" "$dated_log_file"
+		ntfy_file "[ERROR] ${PARENT_SCRIPT}" "1" "$msg" "$dated_log_file"
 		exit 1
 	fi
 }
@@ -44,7 +55,10 @@ log_retention() {
 
 log_finish() {
 	if [ "$LOG_WARNINGS" -gt 0 ]; then
-		cp "$LOG_FILE" "$LOG_DIR/${LOG_DATE}_${LOG_CONTEXT}_WARNING.log"
+		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_WARNING.log"
+		cp "$LOG_FILE" "$dated_log_file"
+		ntfy_file "[WARN] $PARENT_SCRIPT (count: $LOG_WARNINGS)" "2" \
+			"Warnings detected" "$dated_log_file"
 	else
 		cp "$LOG_FILE" "$LOG_DIR/${LOG_DATE}_${LOG_CONTEXT}_SUCCESS.log"
 	fi
