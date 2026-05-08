@@ -10,7 +10,7 @@ BACKUP_DIR="/mnt/docker"
 
 LOGS_DIR="$BACKUP_DIR/logs"
 LOG_RETENTION=50
-. "${HOMELAB_DIR}/scritps/utils/logs.sh"
+. "${HOMELAB_DIR}/scripts/utils/logs.sh"
 log_init
 log_set_context "$DOCKER_HOST" "$LOGS_DIR"
 trap 'cp "$LOG_FILE" "$LOGS_DIR/${LOG_DATE}_${DOCKER_HOST}_ERROR.log"' INT
