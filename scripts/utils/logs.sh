@@ -38,7 +38,7 @@ log() {
 	if [ "$level" = "err" ]; then
 		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_ERROR.log"
 		cp "$LOG_FILE" "$dated_log_file"
-		ntfy_file "[ERROR] ${PARENT_SCRIPT}" "1" "$dated_log_file"
+		ntfy_file "[ERROR] ${PARENT_SCRIPT}" "5" "$dated_log_file"
 		exit 1
 	fi
 }
@@ -57,7 +57,7 @@ log_finish() {
 	if [ "$LOG_WARNINGS" -gt 0 ]; then
 		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_WARNING.log"
 		cp "$LOG_FILE" "$dated_log_file"
-		ntfy_file "[WARN] $PARENT_SCRIPT" "2" "$dated_log_file"
+		ntfy_file "[WARN] $PARENT_SCRIPT" "4" "$dated_log_file"
 	else
 		cp "$LOG_FILE" "$LOG_DIR/${LOG_DATE}_${LOG_CONTEXT}_SUCCESS.log"
 		ntfy_msg "[SUCCESS] $PARENT_SCRIPT" "3" "No issues."
