@@ -44,7 +44,7 @@ for dataset in $DATASETS; do
 		log err "$dataset send failed."
 	fi
 
-	if zfs destroy "$snapshot"; then
+	if ! zfs destroy "$snapshot"; then
 		log war "Could not remove snapshot $snapshot"
 	fi
 
