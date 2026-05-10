@@ -125,20 +125,23 @@ for service in $SERVICES; do
 	rc-service "$service" start
 done
 
-if [ "$MY_HOST" != "nas" ]; then
-	for container in $CONTAINERS; do
+for stack in $STACKS; do
+	compose_file="${DIR_COMPOSE}/${stack}/docker-compose.yml"
+
+	if [ ! -f "$compose_file" ]; then
+		echo "[WARN ] $compose_file not found"
+		continue
+	fi
+
+	containers=$(grep -v '^\s*#' "$compose_file" \
+		| grep 'container_name' \
+		| awk '{print $2}')
+
+	for container in $containers; do
 		rsync_container_config "$container" &
 	done
 	wait
-fi
 
-for stack in $STACKS; do
-	compose_file="${COMPOSE_DIR}/${stack}/docker-compose.yml"
-
-	if [ -f "$compose_file" ]; then
-		docker compose -f "$compose_file" up -d --remove-orphans
-	else
-		echo "[WARN ] $compose_file not found"
-	fi
+	docker compose -f "$compose_file" up -d --remove-orphans
 done
 
