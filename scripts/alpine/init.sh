@@ -92,11 +92,12 @@ if ! groups "$MY_USER" | grep -qw 'docker'; then
 	addgroup "$MY_USER" docker
 fi
 
-mkdir -p "$HOMELAB_DIR" "$DOCKER_DIR" "$BTOP_DIR/themes"
-chown -R "${MY_USER}:${MY_USER}" "$HOMELAB_DIR" "$DOCKER_DIR" "$CONFIG_DIR"
+mkdir -p "$DIR_DOCKER" "$DIR_BTOP/themes"
+chown -R "${MY_USER}:${MY_USER}" "$DIR_DOCKER" "$DIR_BTOP"
+ln -sf "${DIR_ASSETS}/btop.conf" "${DIR_BTOP}/btop.conf"
+ln -sf "${DIR_ASSETS}/btop_sarnai.theme" "${DIR_BTOP}/themes/sarnai.theme"
+crontab -u "$MY_USER" "${DIR_ASSETS}/_etc_crontabs_${MY_USER}"
 
-ln -sf "${ASSETS_DIR}/btop.conf" "${BTOP_DIR}/btop.conf"
-ln -sf "${ASSETS_DIR}/btop_sarnai.theme" "${BTOP_DIR}/themes/sarnai.theme"
 
 if [ "$MY_HOST" = "nas" ]; then
 	append_asset_to "${ASSETS_DIR}/_etc_exports" /etc/exports
