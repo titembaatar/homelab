@@ -1,19 +1,20 @@
 #!/usr/bin/env sh
 
+IP_NAS="10.0.0.10"
+
 MY_HOST=$(cat /etc/hostname)
-MY_USER=$(stat -c %U "$(tty)")
-HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
-NAS_IP="10.0.0.10"
+MY_USER=$(getent passwd 1000 | cut -d: -f1)
 
-CONFIG_DIR="${HOME_DIR}/.config"
-BTOP_DIR="${CONFIG_DIR}/btop"
-SSH_DIR="${HOME_DIR}/.ssh"
-DOCKER_DIR="/docker"
-HOMELAB_DIR="${HOME_DIR}/personal/homelab"
-ASSETS_DIR="${HOMELAB_DIR}/assets"
-COMPOSE_DIR="${HOMELAB_DIR}/docker"
+DIR_HOME=$(getent passwd 1000 | cut -d: -f6)
+DIR_CONFIG="${DIR_HOME}/.config"
+DIR_BTOP="${DIR_CONFIG}/btop"
+DIR_SSH="${DIR_HOME}/.ssh"
+DIR_DOCKER="/docker"
+DIR_HOMELAB="${DIR_HOME}/personal/homelab"
+DIR_ASSETS="${DIR_HOMELAB}/assets"
+DIR_COMPOSE="${DIR_HOMELAB}/docker"
 
-CONTAINERS=""
+PKGS=""
 STACKS=""
 SERVICES=""
 
@@ -74,18 +75,11 @@ if [ "$MY_HOST" != "nas" ]; then
 	fi
 fi
 
-. "${HOMELAB_DIR}/scripts/config/hosts.sh"
-get_host_config "$MY_HOST"
+. "${DIR_HOMELAB}/scripts/config/hosts.sh"
+get_host_config "$MY_HOST" || exit 1
 
-apk update
-apk upgrade
-apk add bash bash-completion docker docker-compose-cli nfs-utils rsync btop
-
-case $MY_HOST in
-	nas)     apk add zfs      ;;
-	worker1) apk add fail2ban ;;
-esac
-
+apk update && apk upgrade
+apk add $PKGS
 chsh -s /bin/bash "$MY_USER"
 addgroup "$MY_USER" docker
 
