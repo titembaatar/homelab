@@ -8,14 +8,15 @@ get_host_config() {
 	case "$1" in
 		nas)
 			PKGS="${DEFAULT_PKGS} zfs"
+			SERVICES="${DEFAULT_SERVICES} nfs zfs-import zfs-mount"
 			STACKS="plex jellyfin"
-			SERVICES="$DEFAULT_SERVICES nfs zfs-import zfs-mount"
 			;;
 		worker1)
-			STACKS="stack_arr bentopdf immich radicale dufs searxng \
-				vaultwarden caddy crowdsec tinyauth ntfy"
-			SERVICES="$DEFAULT_SERVICES fail2ban"
 			PKGS="${DEFAULT_PKGS} fail2ban"
+			SERVICES="${DEFAULT_SERVICES} fail2ban"
+			STACKS="crowdsec tinyauth caddy ntfy dufs radicale \
+				vaultwarden immich searxng bentopdf \
+				stack_arr"
 			;;
 		*)
 			echo "[ERROR] Unknown host: $1" >&2
@@ -24,5 +25,3 @@ get_host_config() {
 	esac
 }
 
-export STACKS
-export SERVICES
