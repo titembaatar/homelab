@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 
+DATASETS="vault/files flash/docker"
+RETENTION_LOG=50
+
 FREQUENCY=$1
 
-HOMELAB_DIR="$(getent passwd 1000 | cut -d: -f6)/personal/homelab"
+DIR_HOMELAB="$(getent passwd 1000 | cut -d: -f6)/personal/homelab"
+DIR_BACKUP="/mnt/backup/zfs_backup"
+DIR_LOGS="$DIR_BACKUP/logs"
 DATE=$(date '+%y%m%d_%H%M%S')
-BACKUP_DIR="/mnt/backup/zfs_backup"
 
-LOGS_DIR="$BACKUP_DIR/logs"
-LOG_RETENTION=50
-. "${HOMELAB_DIR}/scripts/utils/logs.sh"
+. "${DIR_HOMELAB}/scripts/utils/logs.sh"
 log_init
-log_set_context "$FREQUENCY" "$LOGS_DIR"
+log_set_context "$FREQUENCY" "$DIR_LOGS"
 trap 'rm -f "$LOG_FILE"' EXIT
-
-DATASETS="vault/files flash/docker"
 
 if [[ ! $FREQUENCY =~ ^(hourly|daily|weekly|monthly|yearly)$ ]]; then
 	log err "Usage: $0 (hourly|daily|weekly|monthly|yearly). Used $0 $1"
@@ -34,7 +34,7 @@ for dataset in $DATASETS; do
 	snapshot="${dataset}@${DATE}_${FREQUENCY}_backup"
 	dataset_name=${dataset//\//_}
 	backup="${DATE}_${FREQUENCY}_${dataset_name}.zfs"
-	backup_path="$BACKUP_DIR/${FREQUENCY}/$backup"
+	backup_path="$DIR_BACKUP/${FREQUENCY}/$backup"
 
 	if ! zfs snapshot "$snapshot"; then
 		log err "$dataset snapshot failed."
@@ -51,15 +51,15 @@ for dataset in $DATASETS; do
 	log suc "$dataset backed up."
 
 	log inf "Applying $FREQUENCY retention ($RETENTION) for $dataset..."
-	find "$BACKUP_DIR/$FREQUENCY" -maxdepth=1 -type f -name "*_${dataset_name}.zfs" \
+	find "$DIR_BACKUP/$FREQUENCY" -maxdepth=1 -type f -name "*_${dataset_name}.zfs" \
 		| sort \
 		| head -n -"$RETENTION" \
 		| xargs -r -d '\n' rm --
 	log suc "Retention applied for $FREQUENCY backups of $dataset."
 done
 
-log inf "Applying logs retention ($LOG_RETENTION)..."
-log_retention "$LOGS_DIR" "$LOG_RETENTION"
+log inf "Applying logs retention ($RETENTION_LOG)..."
+log_retention "$DIR_LOGS" "$RETENTION_LOG"
 log suc "Retention applied for logs"
 
 log_finish || exit 1
