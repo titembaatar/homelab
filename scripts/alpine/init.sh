@@ -98,36 +98,44 @@ ln -sf "${DIR_ASSETS}/btop.conf" "${DIR_BTOP}/btop.conf"
 ln -sf "${DIR_ASSETS}/btop_sarnai.theme" "${DIR_BTOP}/themes/sarnai.theme"
 crontab -u "$MY_USER" "${DIR_ASSETS}/_etc_crontabs_${MY_USER}"
 
+case $MY_HOST in
+	nas)
+		crontab "${DIR_ASSETS}/_etc_crontabs_root"
+		append_asset_to "${DIR_ASSETS}/_etc_exports" /etc/exports || exit 1
+		append_asset_to "${DIR_ASSETS}/_etc_fstab_nas" /etc/fstab || exit 1
+		exportfs -afv
+		;;
+	*)
+		mkdir -p /mnt/data /mnt/docker /mnt/files "$DIR_SSH"
+		chown "${MY_USER}:${MY_USER}" \
+			/mnt/data /mnt/docker /mnt/files "$DIR_SSH"
 
-if [ "$MY_HOST" = "nas" ]; then
-	append_asset_to "${ASSETS_DIR}/_etc_exports" /etc/exports
-	append_asset_to "${ASSETS_DIR}/_etc_fstab_nas" /etc/fstab
-	crontab "${ASSETS_DIR}/_etc_crontabs_root"
-	exportfs -afv
-else
-	append_asset_to "${ASSETS_DIR}/_etc_fail2ban_jail.d_homelab.conf" \
-		/etc/fail2ban/jail.d/homelab.conf
-	append_asset_to "${ASSETS_DIR}/_etc_fstab" /etc/fstab
-	crontab -u "$MY_USER" "${ASSETS_DIR}/_etc_crontabs_${MY_USER}"
+		append_asset_to "${DIR_ASSETS}/_etc_fstab" /etc/fstab || exit 1
+		append_asset_to "${DIR_ASSETS}/_etc_fail2ban_jail.d_homelab.conf" \
+			/etc/fail2ban/jail.d/homelab.conf \
+			|| exit 1
 
-	mkdir -p /mnt/data /mnt/docker /mnt/files
-	chown "${MY_USER}:${MY_USER}" /mnt/data /mnt/docker /mnt/files
+		ssh_key="${DIR_SSH}/internal_${MY_USER}@${MY_HOST}"
+		if [ ! -f "$ssh_key" ]; then
+			passphrase=$(cat "${DIR_HOMELAB}/secrets/ssh-passphrase-${MY_HOST}")
+			ssh-keygen -t ed25519 -f "$ssh_key" -N "$passphrase"
+		fi
 
-	mount -a || echo "[WARN ] Couldn't mount NFS share to /mnt/"
+		chmod 700 "$DIR_SSH"
+		chmod 644 "${ssh_key}.pub"
+		chmod 600 "${ssh_key}"
 
-	mkdir -p "$SSH_DIR"
-	ssh_key="${SSH_DIR}/${MY_HOST}"
-	[ -f "$ssh_key" ] || ssh-keygen -f "$ssh_key" -N ''
+		if ! ssh-copy-id -n -i "$ssh_key" "${MY_USER}@${IP_NAS}" 2>/dev/null; then
+			ssh-copy-id -o StrictHostKeyChecking=accept-new \
+				-i "$ssh_key" "${MY_USER}@${IP_NAS}"
+		fi
 
-	chown -R "${MY_USER}:${MY_USER}" "$SSH_DIR"
-	chmod 700 "$SSH_DIR"
-	chmod 644 "${ssh_key}.pub"
-	chmod 600 "${ssh_key}"
-
-	ssh-copy-id -i "$ssh_key" "${MY_USER}@${NAS_IP}" >/dev/null 2>&1 || true
-fi
-
-
+		if ! mount -a; then
+			echo "[ERROR] Couldn't mount NFS shares to /mnt/"
+			exit 1
+		fi
+		;;
+esac
 
 set_profile
 
