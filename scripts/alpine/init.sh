@@ -68,11 +68,9 @@ if [ "$(id -u)" -ne 0 ]; then
 	exit 1
 fi
 
-if [ "$MY_HOST" != "nas" ]; then
-	if ! ping -c1 "$NAS_IP" >/dev/null 2>&1; then
-		echo "[ERROR] NAS not reachable"
-		exit 1
-	fi
+if ! nc -z "$IP_NAS" 22; then
+	echo "[ERROR] NAS's SSH port not open"
+	exit 1
 fi
 
 . "${DIR_HOMELAB}/scripts/config/hosts.sh"
