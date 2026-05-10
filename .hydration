@@ -11,7 +11,7 @@ tmux send-keys -t :ssh.2 "ssh worker1" C-m
 tmux split-window -h
 tmux send-keys -t 2 "ssh -t worker1 'vim /docker/caddy/Caddyfile'" C-m
 tmux select-pane -t 1
-tmux resize-pane -t 1 -R 7
+tmux resize-pane -t :nvim.1 -R 7
 
 clear
 nvim
