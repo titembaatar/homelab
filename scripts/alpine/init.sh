@@ -21,9 +21,12 @@ append_asset_to() {
 	asset="$1"
 	src="$2"
 
-	if [ ! -f "$asset" ] || [ ! -f "$src" ]; then
-		echo "[ERROR] Could not append $asset to $src"
-		exit 1
+	if [ ! -f "$asset" ]; then
+		echo "[ERROR] Could not append $asset to $src : missing $asset"
+		return 1
+	elif [ ! -f "$src" ]; then
+		echo "[ERROR] Could not append $asset to $src : missing $src"
+		return 1
 	fi
 
 	while IFS= read -r line; do
