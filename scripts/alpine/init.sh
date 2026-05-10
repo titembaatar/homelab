@@ -29,9 +29,9 @@ append_asset_to() {
 		return 1
 	fi
 
-	while IFS= read -r line; do
-		grep -qxF "$line" "$src" || echo "$line" >> "$src"
-	done < "$asset"
+	if ! grep -qxFf "$asset" "$src"; then
+		cat "$asset" >> "$src"
+	fi
 }
 
 rsync_container_config() {
