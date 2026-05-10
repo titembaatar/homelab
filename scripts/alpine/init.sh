@@ -43,6 +43,23 @@ rsync_container_config() {
 	rsync -avz --delete -e "ssh" \
 		"${NAS_IP}:/flash/docker/${container}/" \
 		"${DOCKER_DIR}/${container}/"
+set_profile() {
+	file_profile="${DIR_HOME}/.profile"
+
+	[ ! -f "$file_profile" ] && touch "$file_profile"
+
+	append_asset_to "${DIR_ASSETS}/_profile" "$file_profile" || exit 1
+	ln -sf "$file_profile" /root/.profile
+	chown "${MY_USER}:${MY_USER}" "$file_profile"
+
+	for file_path in "${DIR_HOME}/.bashrc" "${DIR_HOME}/.bash_profile" \
+		/root/.bashrc /root/.bash_profile; do
+		dir=$(dirname "$file_path")
+		echo "[[ -f $dir/.profile ]] && . $dir/.profile" > "$file_path"
+		if [ "$dir" = "$DIR_HOME" ]; then
+			chown "${MY_USER}:${MY_USER}" "$file_path"
+		fi
+	done
 }
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -106,19 +123,9 @@ else
 	ssh-copy-id -i "$ssh_key" "${MY_USER}@${NAS_IP}" >/dev/null 2>&1 || true
 fi
 
-profile_file="${HOME_DIR}/.profile"
-[ ! -f "$profile_file" ] && touch "$profile_file"
 
-append_asset_to "${ASSETS_DIR}/_profile" "$profile_file"
-ln -sf "$profile_file" /root/.profile
-chown "${MY_USER}:${MY_USER}" "$profile_file"
 
-for dir in "${HOME_DIR}" /root; do
-	for file in .bash_profile .bashrc; do
-		echo "[[ -f $dir/.profile ]] && . $dir/.profile" > "$dir/$file"
-		[ "$dir" = "$HOME_DIR" ] && chown "${MY_USER}:${MY_USER}" "$dir/$file"
-	done
-done
+set_profile
 
 for service in $SERVICES; do
 	rc-update add "$service" default
