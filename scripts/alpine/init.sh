@@ -36,14 +36,23 @@ append_asset_to() {
 }
 
 rsync_container_config() {
-	container="$1"
+	name_container="$1"
+	dir_container="${DIR_DOCKER}/${name_container}/"
 
-	mkdir -p "${DOCKER_DIR}/${container}/"
-	chown "${MY_USER}:${MY_USER}" "${DOCKER_DIR}/${container}/"
+	mkdir -p "$dir_container"
+	chown "${MY_USER}:${MY_USER}" "$dir_container"
 
-	rsync -avz --delete -e "ssh" \
-		"${NAS_IP}:/flash/docker/${container}/" \
-		"${DOCKER_DIR}/${container}/"
+	if [ "$MY_HOST" = "nas" ]; then
+		rsync -avz --delete \
+			"/flash/docker/${name_container}/" \
+			"$dir_container"
+	else
+		rsync -avz --delete -e "ssh" \
+			"${IP_NAS}:/flash/docker/${name_container}/" \
+			"$dir_container"
+	fi
+}
+
 set_profile() {
 	file_profile="${DIR_HOME}/.profile"
 
