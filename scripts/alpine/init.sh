@@ -79,7 +79,9 @@ get_host_config "$MY_HOST" || exit 1
 apk update && apk upgrade
 apk add $PKGS
 chsh -s /bin/bash "$MY_USER"
-addgroup "$MY_USER" docker
+if ! groups "$MY_USER" | grep -qw 'docker'; then
+	addgroup "$MY_USER" docker
+fi
 
 mkdir -p "$HOMELAB_DIR" "$DOCKER_DIR" "$BTOP_DIR/themes"
 chown -R "${MY_USER}:${MY_USER}" "$HOMELAB_DIR" "$DOCKER_DIR" "$CONFIG_DIR"
