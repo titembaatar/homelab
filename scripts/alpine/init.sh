@@ -122,7 +122,7 @@ done
 
 for service in $SERVICES; do
 	rc-update add "$service" default
-	rc-service "$service" start
+	rc-service "$service" status || rc-service "$service" start
 done
 
 for stack in $STACKS; do
