@@ -37,3 +37,4 @@ ntfy_file() {
 		-H "Filename: $file_name" \
 		https://ntfy.titem.top/homelab
 }
+
