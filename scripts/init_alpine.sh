@@ -28,15 +28,9 @@ rsync_container_config() {
 	mkdir -p "$dir_container"
 	chown "${MY_USER}:${MY_USER}" "$dir_container"
 
-	if [ "$MY_HOST" = "nas" ]; then
-		rsync -avz --delete \
-			"/flash/docker/${name_container}/" \
-			"$dir_container"
-	else
-		rsync -avz --delete -e "ssh" \
-			"${IP_NAS}:/flash/docker/${name_container}/" \
-			"$dir_container"
-	fi
+	rsync -avz --delete -e "ssh" \
+		"${IP_NAS}:/flash/docker/${name_container}/" \
+		"$dir_container"
 }
 
 set_profile() {
@@ -78,11 +72,10 @@ if ! groups "$MY_USER" | grep -qw 'docker'; then
 	addgroup "$MY_USER" docker
 fi
 
-mkdir -p "$DIR_DOCKER" "$DIR_BTOP/themes"
-chown -R "${MY_USER}:${MY_USER}" "$DIR_DOCKER" "$DIR_BTOP"
+mkdir -p "$DIR_BTOP/themes"
+chown -R "${MY_USER}:${MY_USER}" "$DIR_BTOP"
 ln -sf "${DIR_ASSETS}/btop.conf" "${DIR_BTOP}/btop.conf"
 ln -sf "${DIR_ASSETS}/btop_sarnai.theme" "${DIR_BTOP}/themes/sarnai.theme"
-crontab -u "$MY_USER" "${DIR_ASSETS}/_etc_crontabs_${MY_USER}"
 
 case $MY_HOST in
 	nas)
@@ -92,9 +85,12 @@ case $MY_HOST in
 		exportfs -afv
 		;;
 	*)
-		mkdir -p /mnt/data /mnt/docker /mnt/files "$DIR_SSH"
+		crontab -u "$MY_USER" "${DIR_ASSETS}/_etc_crontabs_${MY_USER}"
+		mkdir -p /mnt/data /mnt/docker /mnt/files \
+			"$DIR_SSH" "$DIR_DOCKER"
 		chown "${MY_USER}:${MY_USER}" \
-			/mnt/data /mnt/docker /mnt/files "$DIR_SSH"
+			/mnt/data /mnt/docker /mnt/files \
+			"$DIR_SSH" "$DIR_DOCKER"
 
 		append_asset_to "${DIR_ASSETS}/_etc_fstab" /etc/fstab || exit 1
 		append_asset_to "${DIR_ASSETS}/_etc_fail2ban_jail.d_homelab.conf" \
@@ -138,14 +134,16 @@ for stack in $STACKS; do
 		continue
 	fi
 
-	containers=$(grep -v '^\s*#' "$compose_file" \
-		| grep 'container_name' \
-		| awk '{print $2}')
+	if [ "$MY_HOST" != "nas" ]; then
+		containers=$(grep -v '^\s*#' "$compose_file" \
+			| grep 'container_name' \
+			| awk '{print $2}')
 
-	for container in $containers; do
-		rsync_container_config "$container" &
-	done
-	wait
+		for container in $containers; do
+			rsync_container_config "$container" &
+		done
+		wait
+	fi
 
 	docker compose -f "$compose_file" up -d --remove-orphans
 done
