@@ -58,6 +58,10 @@ for dataset in $DATASETS; do
 	fi
 
 	log suc "$dataset backed up."
+done
+
+for dataset in $DATASETS; do
+	dataset_name=${dataset//\//_}
 
 	log inf "Applying $FREQUENCY retention ($RETENTION) for $dataset..."
 	find "$DIR_BACKUP/$FREQUENCY" -maxdepth 1 -type f -name "*_${dataset_name}.zfs" \
