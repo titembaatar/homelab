@@ -1,22 +1,8 @@
 #!/usr/bin/env sh
 
-IP_NAS="10.0.0.10"
-
-MY_HOST=$(cat /etc/hostname)
-MY_USER=$(getent passwd 1000 | cut -d: -f1)
-
-DIR_HOME=$(getent passwd 1000 | cut -d: -f6)
-DIR_CONFIG="${DIR_HOME}/.config"
-DIR_BTOP="${DIR_CONFIG}/btop"
-DIR_SSH="${DIR_HOME}/.ssh"
-DIR_DOCKER="/docker"
-DIR_HOMELAB="${DIR_HOME}/personal/homelab"
-DIR_ASSETS="${DIR_HOMELAB}/assets"
-DIR_COMPOSE="${DIR_HOMELAB}/docker"
-
-PKGS=""
-STACKS=""
-SERVICES=""
+_dir_home=$(getent passwd 1000 | cut -d: -f6)
+. "${_dir_home}/personal/homelab/scripts/config/env.sh"
+unset _dir_home
 
 append_asset_to() {
 	asset="$1"
