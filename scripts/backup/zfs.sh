@@ -63,7 +63,8 @@ for dataset in $DATASETS; do
 	find "$DIR_BACKUP/$FREQUENCY" -maxdepth 1 -type f -name "*_${dataset_name}.zfs" \
 		| sort \
 		| head -n -"$RETENTION" \
-		| xargs -r -d '\n' rm --
+		| tr '\n' '\0' \
+		| xargs -r -0 rm --
 	log suc "Retention applied for $FREQUENCY backups of $dataset."
 done
 
