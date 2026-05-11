@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 
-HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
-HOMELAB_DIR="${HOME_DIR}/personal/homelab"
-. "${HOMELAB_DIR}/scripts/utils/ntfy.sh"
+_dir_home=$(getent passwd 1000 | cut -d: -f6)
+. "${_dir_home}/personal/homelab/scripts/config/env.sh"
+unset _dir_home
 
 PARENT_SCRIPT_BASENAME="${0##*/}"
 PARENT_SCRIPT_DIRNAME="${0%/*}"
