@@ -60,7 +60,7 @@ for dataset in $DATASETS; do
 	log suc "$dataset backed up."
 
 	log inf "Applying $FREQUENCY retention ($RETENTION) for $dataset..."
-	find "$DIR_BACKUP/$FREQUENCY" -maxdepth=1 -type f -name "*_${dataset_name}.zfs" \
+	find "$DIR_BACKUP/$FREQUENCY" -maxdepth 1 -type f -name "*_${dataset_name}.zfs" \
 		| sort \
 		| head -n -"$RETENTION" \
 		| xargs -r -d '\n' rm --
