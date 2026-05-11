@@ -34,7 +34,7 @@ log() {
 		*)   tag="INFO " ;;
 	esac
 
-	printf '[%s] [%s] %s\n' "$now" "$tag" "$msg" >> "$LOG_FILE"
+	printf '[%s] [%s] %s\n' "$now" "$tag" "$msg" | tee -a "$LOG_FILE"
 
 	if [ "$level" = "err" ]; then
 		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_ERROR.log"
