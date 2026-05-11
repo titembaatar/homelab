@@ -37,9 +37,9 @@ log() {
 	printf '[%s] [%s] %s\n' "$now" "$tag" "$msg" | tee -a "$LOG_FILE"
 
 	if [ "$level" = "err" ]; then
-		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_ERROR.log"
+		dated_log_file="${DIR_LOGS}/${LOG_DATE}_${LOG_TAG}_ERROR.log"
 		cp "$LOG_FILE" "$dated_log_file"
-		ntfy_file "[ERROR] ${PARENT_SCRIPT}" "5" "$dated_log_file"
+		ntfy_file "[ERROR] ${PARENT_SCRIPT_SHORT}" "5" "$dated_log_file"
 		exit 1
 	fi
 }
