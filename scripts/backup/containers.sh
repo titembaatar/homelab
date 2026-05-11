@@ -7,7 +7,8 @@ unset _dir_home
 DIR_BACKUP="/mnt/docker"
 
 if ! mountpoint -q "$DIR_BACKUP"; then
-	log err "${DIR_BACKUP} is not mounted."
+	echo "[ERROR] ${DIR_BACKUP} is not mounted." >&2
+	exit 1
 fi
 
 DIR_LOGS="${DIR_BACKUP}/logs"
