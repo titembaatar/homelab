@@ -1,18 +1,26 @@
 #!/usr/bin/env bash
 
 DATASETS="vault/files flash/docker"
-RETENTION_LOG=50
 
 FREQUENCY=$1
 
-DIR_HOMELAB="$(getent passwd 1000 | cut -d: -f6)/personal/homelab"
+DATE=$(date '+%y%m%d_%H%M%S')
 DIR_BACKUP="/mnt/backup/zfs_backup"
 DIR_LOGS="$DIR_BACKUP/logs"
-DATE=$(date '+%y%m%d_%H%M%S')
+LOG_TAG=$FREQUENCY
+
+if ! mountpoint -q "$DIR_BACKUP"; then
+    echo "[ERROR] ${DIR_BACKUP} is not mounted." >&2
+    exit 1
+fi
+
+mkdir -p "$DIR_LOGS"
+
+_dir_home=$(getent passwd 1000 | cut -d: -f6)
+. "${_dir_home}/personal/homelab/scripts/config/env.sh"
+unset _dir_home
 
 . "${DIR_HOMELAB}/scripts/utils/logs.sh"
-log_init
-log_set_context "$FREQUENCY" "$DIR_LOGS"
 trap 'rm -f "$LOG_FILE"' EXIT
 
 if [[ ! $FREQUENCY =~ ^(hourly|daily|weekly|monthly|yearly)$ ]]; then
@@ -57,10 +65,6 @@ for dataset in $DATASETS; do
 		| xargs -r -d '\n' rm --
 	log suc "Retention applied for $FREQUENCY backups of $dataset."
 done
-
-log inf "Applying logs retention ($RETENTION_LOG)..."
-log_retention "$DIR_LOGS" "$RETENTION_LOG"
-log suc "Retention applied for logs"
 
 log_finish || exit 1
 
