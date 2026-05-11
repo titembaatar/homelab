@@ -28,23 +28,22 @@ for stack in $STACKS; do
 		continue
 	fi
 
-	log inf "[${stack}] Shutting down..."
-		log war "[${stack}] Shutdown failed"
+	log inf "[${MY_HOST}/${stack}] Shutting down..."
 	if ! docker compose -f "$file_compose" down; then
+		log war "[${MY_HOST}/${stack}] Shutdown failed"
 		continue
 	fi
 
-	log suc "[${stack}] Shutdown complete"
+	log suc "[${MY_HOST}/${stack}] Shutdown complete"
 done
 
 while read -r container; do
 	if [[ ! -d "${DIR_DOCKER}/${container}" ]]; then
-		log war "[${container}] Volume not found"
+		log war "[${MY_HOST}/${container}] Volume not found"
 		continue
 	fi
 
 	mkdir -p "${DIR_BACKUP}/${container}"
-	log inf "[${container}] Backing up..."
 	if ! rsync -avh --delete --progress --stats \
 		--exclude="**/Cache/**" \
 		--exclude="**/cache/**" \
@@ -58,31 +57,30 @@ while read -r container; do
 		--exclude="immich/postgres/**" \
 		--exclude=".*.XXXXXX" \
 		"${DIR_DOCKER}/${container}/" "${DIR_BACKUP}/${container}/"; then
-	log war "[${container}] Backup failed"
 	continue
 	fi
 
-	log suc "[${container}] Backup completed"
+	log inf "[${MY_HOST}/${container}] Backing up..."
 done < <(find "$DIR_DOCKER" -mindepth 1 -maxdepth 1 -type d \
 	-exec basename {} \;)
 
 for stack in $STACKS; do
 	file_compose="${DIR_COMPOSE}/${stack}/docker-compose.yml"
 
-	log inf "[${stack}] Restarting..."
-		log war "[${stack}] Restart failed"
 	if [[ ! -f $file_compose ]]; then
+		log war "[${MY_HOST}/${stack}] ${file_compose} does not exists"
 		continue
 	fi
 
-	log suc "[${stack}] Restart completed"
-done
+	log inf "[${MY_HOST}/${stack}] Restarting..."
 	if ! docker compose -f "$file_compose" up -d; then
+		log war "[${MY_HOST}/${stack}] Restart failed"
+		continue
+	fi
 
-log inf "Applying logs retention (${RETENTION_LOG})..."
-log_retention "$DIR_LOGS" "$RETENTION_LOG"
-log suc "Retention applied for logs"
+	log suc "[${MY_HOST}/${stack}] Restart completed"
+done
 
-log suc "[${HOST_DOCKER}] All containers backed up"
+log suc "[${MY_HOST}] All containers backed up"
 log_finish || exit 1
 
