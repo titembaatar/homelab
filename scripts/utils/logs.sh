@@ -44,24 +44,21 @@ log() {
 	fi
 }
 
-log_retention() {
-	dir="$1"
-	retention="$2"
-
-	find "$dir" -maxdepth 1 -type f -name "*.log" \
-		| sort \
-		| head -n -"$retention" \
-		| xargs -r rm --
-}
-
 log_finish() {
+	log inf "Applying logs retention (${LOG_RETENTION})..."
+	find "$DIR_LOGS" -maxdepth 1 -type f -name "*.log" \
+		| sort \
+		| head -n -"$LOG_RETENTION" \
+		| xargs -r rm --
+	log suc "Retention applied for logs"
+
 	if [ "$LOG_WARNINGS" -gt 0 ]; then
-		dated_log_file="${LOG_DIR}/${LOG_DATE}_${LOG_CONTEXT}_WARNING.log"
+		dated_log_file="${DIR_LOGS}/${LOG_DATE}_${LOG_TAG}_WARNING.log"
 		cp "$LOG_FILE" "$dated_log_file"
-		ntfy_file "[WARN] $PARENT_SCRIPT" "4" "$dated_log_file"
+		ntfy_file "[WARN] ${PARENT_SCRIPT_SHORT}" "4" "$dated_log_file"
 	else
-		cp "$LOG_FILE" "$LOG_DIR/${LOG_DATE}_${LOG_CONTEXT}_SUCCESS.log"
-		ntfy_msg "[SUCCESS] $PARENT_SCRIPT" "3" "No issues."
+		cp "$LOG_FILE" "${DIR_LOGS}/${LOG_DATE}_${LOG_TAG}_SUCCESS.log"
+		ntfy_msg "[SUCCESS] ${PARENT_SCRIPT_SHORT}" "3" "No issues."
 	fi
 }
 
