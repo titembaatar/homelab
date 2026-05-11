@@ -33,7 +33,6 @@ case $FREQUENCY in
 	weekly)  RETENTION=4  ;;
 	monthly) RETENTION=12 ;;
 	yearly)  RETENTION=2  ;;
-	*)       RETENTION=0  ;;
 esac
 
 for dataset in $DATASETS; do
