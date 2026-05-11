@@ -21,10 +21,10 @@ trap 'rm -f "$LOG_FILE"' EXIT
 get_host_config "$MY_HOST" || exit 1
 
 for stack in $STACKS; do
-	FILE_COMPOSE="${DIR_COMPOSE}/${stack}/docker-compose.yml"
+	file_compose="${DIR_COMPOSE}/${stack}/docker-compose.yml"
 
-	if [[ ! -f $FILE_COMPOSE ]]; then
-		log war "[${stack}] ${FILE_COMPOSE} does not exists"
+	if [[ ! -f $file_compose ]]; then
+		log war "[${MY_HOST}/${stack}] ${file_compose} does not exists"
 		continue
 	fi
 
