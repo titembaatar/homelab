@@ -44,23 +44,29 @@ while read -r container; do
 	fi
 
 	mkdir -p "${DIR_BACKUP}/${container}"
-	if ! rsync -avh --delete --progress --stats \
-		--exclude="**/Cache/**" \
-		--exclude="**/cache/**" \
-		--exclude="**/logs/**" \
-		--exclude="**/MediaCover/**" \
-		--exclude="**/images/**" \
-		--exclude="caddy/data/caddy/**" \
-		--exclude="searxng/valkey_data/dump.rdb" \
-		--exclude="crowdsec/data/**" \
-		--exclude="crowdsec/hub/**" \
-		--exclude="immich/postgres/**" \
-		--exclude=".*.XXXXXX" \
-		"${DIR_DOCKER}/${container}/" "${DIR_BACKUP}/${container}/"; then
-	continue
-	fi
 
 	log inf "[${MY_HOST}/${container}] Backing up..."
+	rsync -avh --delete --omit-dir-times --ignore-errors \
+		--exclude="data/caddy/" \
+		--exclude="valkey_data/" \
+		--exclude="logs/" \
+		--exclude="log/" \
+		--exclude="Sentry/" \
+		--exclude="cache/" \
+		--exclude="Cache/" \
+		--exclude="var/cache/" \
+		--exclude="MediaCover/" \
+		--exclude="icon_cache/" \
+		--exclude="tmp/" \
+		--exclude=".*.XXXXXX" \
+		"${DIR_DOCKER}/${container}/" \
+		"${DIR_BACKUP}/${container}/"
+
+	case $? in
+		0)     log suc "[${MY_HOST}/${container}] Backup completed" ;;
+		23|24) log suc "[${MY_HOST}/${container}] Backup completed (with skips)" ;;
+		*)     log war "[${MY_HOST}/${container}] Backup failed ($rsync_exit)" ;;
+	esac
 done < <(find "$DIR_DOCKER" -mindepth 1 -maxdepth 1 -type d \
 	-exec basename {} \;)
 
