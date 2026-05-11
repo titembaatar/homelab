@@ -4,19 +4,22 @@ _dir_home=$(getent passwd 1000 | cut -d: -f6)
 . "${_dir_home}/personal/homelab/scripts/config/env.sh"
 unset _dir_home
 
+. "${DIR_HOMELAB}/scripts/utils/ntfy.sh"
 
-log_init() {
-	LOG_FILE=${LOG_FILE:-$(mktemp)}
-	LOG_DATE=$(date '+%y%m%d_%H%M%S')
-	LOG_WARNINGS=0
-}
 PARENT_SCRIPT=$(realpath "$0")
 PARENT_SCRIPT_SHORT="${PARENT_SCRIPT#"${DIR_SCRIPTS}/"}"
 
-log_set_context() {
-	LOG_CONTEXT="$1"
-	LOG_DIR="$2"
-}
+DIR_LOGS=${DIR_LOGS:-"${DIR_HOME}/log"}
+
+if [ "$DIR_LOGS" = "${DIR_HOME}/log" ]; then
+	mkdir -p "${DIR_HOME}/log"
+fi
+
+LOG_TAG=${LOG_TAG:-"$MY_HOST"}
+LOG_RETENTION=${LOG_RETENTION:-"50"}
+LOG_FILE=${LOG_FILE:-$(mktemp)}
+LOG_DATE=$(date '+%y%m%d_%H%M%S')
+LOG_WARNINGS=0
 
 log() {
 	level=$1
