@@ -4,16 +4,14 @@ _dir_home=$(getent passwd 1000 | cut -d: -f6)
 . "${_dir_home}/personal/homelab/scripts/config/env.sh"
 unset _dir_home
 
-PARENT_SCRIPT_BASENAME="${0##*/}"
-PARENT_SCRIPT_DIRNAME="${0%/*}"
-PARENT_SCRIPT_BASEDIRNAME="${PARENT_SCRIPT_DIRNAME##*/}"
-PARENT_SCRIPT="${PARENT_SCRIPT_BASEDIRNAME}/${PARENT_SCRIPT_BASENAME}"
 
 log_init() {
 	LOG_FILE=${LOG_FILE:-$(mktemp)}
 	LOG_DATE=$(date '+%y%m%d_%H%M%S')
 	LOG_WARNINGS=0
 }
+PARENT_SCRIPT=$(realpath "$0")
+PARENT_SCRIPT_SHORT="${PARENT_SCRIPT#"${DIR_SCRIPTS}/"}"
 
 log_set_context() {
 	LOG_CONTEXT="$1"
