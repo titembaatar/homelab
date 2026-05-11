@@ -1,8 +1,10 @@
 #!/usr/bin/env sh
 
-HOME_DIR=$(getent passwd 1000 | cut -d: -f6)
-SECRET_FILE="${HOME_DIR}/personal/homelab/secrets/ntfy-user-password"
-SECRET=$(cat "$SECRET_FILE")
+_dir_home=$(getent passwd 1000 | cut -d: -f6)
+. "${_dir_home}/personal/homelab/scripts/config/env.sh"
+unset _dir_home
+
+NTFY_SECRET=$(cat "${DIR_SECRETS}/ntfy-user-password")
 
 ntfy_msg() {
 	title=${1:-"no title"}
