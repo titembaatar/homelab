@@ -1,5 +1,7 @@
 #!/usr/bin/env sh
 
+IP_NAS="10.0.0.10"
+
 DEFAULT_SERVICES="crond sshd docker nfsmount"
 DEFAULT_PKGS="bash bash-completion docker docker-compose-cli nfs-utils rsync \
 	btop"
@@ -25,3 +27,4 @@ get_host_config() {
 	esac
 }
 
+export IP_NAS PKGS SERVICES STACKS
