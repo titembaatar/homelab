@@ -1,30 +1,23 @@
 #!/usr/bin/env bash
 
-RETENTION_LOG=50
+_dir_home=$(getent passwd 1000 | cut -d: -f6)
+. "${_dir_home}/personal/homelab/scripts/config/env.sh"
+unset _dir_home
 
-HOST_DOCKER=$(cat /etc/hostname)
-
-DIR_HOME=$(getent passwd 1000 | cut -d: -f6)
-DIR_HOMELAB="${DIR_HOME}/personal/homelab"
-DIR_COMPOSE="${DIR_HOME}/personal/homelab/docker"
-DIR_DOCKER="/docker"
 DIR_BACKUP="/mnt/docker"
-DIR_LOGS="${DIR_BACKUP}/logs"
-
-. "${DIR_HOMELAB}/scripts/utils/logs.sh"
-log_init
-log_set_context "$HOST_DOCKER" "$DIR_LOGS"
-trap 'cp "$LOG_FILE" "${DIR_LOGS}/${LOG_DATE}_${DOCKER_HOST}_ERROR.log"' INT
-trap 'rm -f "$LOG_FILE"' EXIT
 
 if ! mountpoint -q "$DIR_BACKUP"; then
 	log err "${DIR_BACKUP} is not mounted."
 fi
 
+DIR_LOGS="${DIR_BACKUP}/logs"
 mkdir -p "$DIR_LOGS"
 
+. "${DIR_HOMELAB}/scripts/utils/logs.sh"
+trap 'rm -f "$LOG_FILE"' EXIT
+
 . "${DIR_HOMELAB}/scripts/config/hosts.sh"
-get_host_config "$HOST_DOCKER"
+get_host_config "$MY_HOST" || exit 1
 
 for stack in $STACKS; do
 	FILE_COMPOSE="${DIR_COMPOSE}/${stack}/docker-compose.yml"
