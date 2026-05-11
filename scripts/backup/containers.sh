@@ -29,8 +29,8 @@ for stack in $STACKS; do
 	fi
 
 	log inf "[${stack}] Shutting down..."
-	if ! docker compose -f "$FILE_COMPOSE" down; then
 		log war "[${stack}] Shutdown failed"
+	if ! docker compose -f "$file_compose" down; then
 		continue
 	fi
 
@@ -67,16 +67,17 @@ done < <(find "$DIR_DOCKER" -mindepth 1 -maxdepth 1 -type d \
 	-exec basename {} \;)
 
 for stack in $STACKS; do
-	FILE_COMPOSE="${DIR_COMPOSE}/${stack}/docker-compose.yml"
+	file_compose="${DIR_COMPOSE}/${stack}/docker-compose.yml"
 
 	log inf "[${stack}] Restarting..."
-	if ! docker compose -f "$FILE_COMPOSE" up -d; then
 		log war "[${stack}] Restart failed"
+	if [[ ! -f $file_compose ]]; then
 		continue
 	fi
 
 	log suc "[${stack}] Restart completed"
 done
+	if ! docker compose -f "$file_compose" up -d; then
 
 log inf "Applying logs retention (${RETENTION_LOG})..."
 log_retention "$DIR_LOGS" "$RETENTION_LOG"
