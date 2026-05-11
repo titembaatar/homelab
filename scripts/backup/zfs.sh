@@ -44,11 +44,13 @@ for dataset in $DATASETS; do
 	backup_path="$DIR_BACKUP/${FREQUENCY}/$backup"
 
 	if ! zfs snapshot "$snapshot"; then
-		log err "$dataset snapshot failed."
+		log war "$dataset snapshot failed."
+		continue
 	fi
 
 	if ! zfs send "$snapshot" > "$backup_path"; then
-		log err "$dataset send failed."
+		log war "$dataset send failed."
+		continue
 	fi
 
 	if ! zfs destroy "$snapshot"; then
