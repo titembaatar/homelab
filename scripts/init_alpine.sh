@@ -99,7 +99,7 @@ case $MY_HOST in
 
 		ssh_key="${DIR_SSH}/internal_${MY_USER}@${MY_HOST}"
 		if [ ! -f "$ssh_key" ]; then
-			passphrase=$(cat "${DIR_HOMELAB}/secrets/ssh-passphrase-${MY_HOST}")
+			passphrase=$(cat "${DIR_SECRETS}/ssh-passphrase-${MY_HOST}")
 			ssh-keygen -t ed25519 -f "$ssh_key" -N "$passphrase"
 		fi
 
