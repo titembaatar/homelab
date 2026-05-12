@@ -53,6 +53,8 @@ for dataset in $DATASETS; do
 		continue
 	fi
 
+	chown 1000:1000 "$backup_file"
+
 	if ! zfs destroy "$snapshot"; then
 		log war "Could not remove snapshot $snapshot"
 	fi
