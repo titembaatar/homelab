@@ -40,15 +40,15 @@ for dataset in $DATASETS; do
 
 	snapshot="${dataset}@${DATE}_${FREQUENCY}_backup"
 	dataset_name=${dataset//\//_}
-	backup="${DATE}_${FREQUENCY}_${dataset_name}.zfs"
-	backup_path="$DIR_BACKUP/${FREQUENCY}/$backup"
+	backup_name="${DATE}_${FREQUENCY}_${dataset_name}.zfs"
+	backup_file="$DIR_BACKUP/${FREQUENCY}/$backup_name"
 
 	if ! zfs snapshot "$snapshot"; then
 		log war "$dataset snapshot failed."
 		continue
 	fi
 
-	if ! zfs send "$snapshot" > "$backup_path"; then
+	if ! zfs send "$snapshot" > "$backup_file"; then
 		log war "$dataset send failed."
 		continue
 	fi
