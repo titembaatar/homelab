@@ -38,7 +38,7 @@ set_profile() {
 
 	[ ! -f "$file_profile" ] && touch "$file_profile"
 
-	append_asset_to "${DIR_ASSETS}/_profile" "$file_profile" || exit 1
+	append_asset_to "${DIR_ASSETS}/home/.profile" "$file_profile" || exit 1
 	ln -sf "$file_profile" /root/.profile
 	chown "${MY_USER}:${MY_USER}" "$file_profile"
 
@@ -74,26 +74,28 @@ fi
 
 mkdir -p "$DIR_BTOP/themes"
 chown -R "${MY_USER}:${MY_USER}" "$DIR_BTOP"
-ln -sf "${DIR_ASSETS}/btop.conf" "${DIR_BTOP}/btop.conf"
-ln -sf "${DIR_ASSETS}/btop_sarnai.theme" "${DIR_BTOP}/themes/sarnai.theme"
+ln -sf "${DIR_ASSETS}/home/.config/btop/btop.conf" "${DIR_BTOP}/btop.conf"
+ln -sf "${DIR_ASSETS}/home/.config/btop/themes/sarnai.theme" "${DIR_BTOP}/themes/sarnai.theme"
 
 case $MY_HOST in
 	nas)
-		crontab "${DIR_ASSETS}/_etc_crontabs_root"
-		append_asset_to "${DIR_ASSETS}/_etc_exports" /etc/exports || exit 1
-		append_asset_to "${DIR_ASSETS}/_etc_fstab_nas" /etc/fstab || exit 1
+		crontab "${DIR_ASSETS}/etc/crontabs/root"
+		append_asset_to "${DIR_ASSETS}/etc/exports" /etc/exports || exit 1
+		append_asset_to "${DIR_ASSETS}/etc/fstab_nas" /etc/fstab || exit 1
+		append_asset_to "${DIR_ASSETS}/etc/ssh/sshd_config.d/homelab.conf" \
+			/etc/ssh/sshd_config.d/homelab.conf || exit 1
 		exportfs -afv
 		;;
 	*)
-		crontab -u "$MY_USER" "${DIR_ASSETS}/_etc_crontabs_${MY_USER}"
 		mkdir -p /mnt/data /mnt/docker /mnt/files \
 			"$DIR_SSH" "$DIR_DOCKER"
 		chown "${MY_USER}:${MY_USER}" \
 			/mnt/data /mnt/docker /mnt/files \
 			"$DIR_SSH" "$DIR_DOCKER"
 
-		append_asset_to "${DIR_ASSETS}/_etc_fstab" /etc/fstab || exit 1
-		append_asset_to "${DIR_ASSETS}/_etc_fail2ban_jail.d_homelab.conf" \
+		crontab -u "$MY_USER" "${DIR_ASSETS}/etc/crontabs/${MY_USER}"
+		append_asset_to "${DIR_ASSETS}/etc/fstab" /etc/fstab || exit 1
+		append_asset_to "${DIR_ASSETS}/etc/fail2ban/jail.d/homelab.conf" \
 			/etc/fail2ban/jail.d/homelab.conf \
 			|| exit 1
 
