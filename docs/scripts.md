@@ -2,7 +2,7 @@
 ## TLDR
 
 `init_alpine.sh` bootstraps a new machine from a bare Alpine Extended install.  
-`containers.sh` backs up docker volumes daily.  
+`containers.sh` backs up bindmounted docker volumes daily.  
 `zfs.sh` snapshots ZFS datasets on a schedule.  
 `logs.sh` and `ntfy.sh` are utilities used for logging and push notifications.  
 `env.sh` and `hosts.sh` provide shared configuration.  
@@ -40,7 +40,7 @@ Initializes automatically at source time.
 
 Variables that can be set before sourcing to override defaults:
 - `DIR_LOGS`      : log output directory (default: `~/log`)
-- `LOG_TAG`       : tag used in log filenames (default: `$MY_HOST`)
+- `LOG_TAG`       : tag used in log filenames (default: `cat /etc/hostname`)
 - `LOG_RETENTION` : number of log files to keep (default: `50`)
 
 Functions:
@@ -69,7 +69,7 @@ Requires the `secrets/` directory to be populated before running on workers
 
 ## backup/
 ### `containers.sh`
-Stops all stacks, rsyncs each container's volume to the NAS,
+Stops all docker stacks, rsyncs each container's volume in the stack to the NAS,
 then restarts all stacks. Runs on workers only.
 
 Skips regenerable data (logs, cache, temp files, media covers). Tolerates
@@ -79,15 +79,14 @@ treated as failures).
 Intended to run as a cron job (see [asset](../assets/_etc_crontabs_titem))
 
 ### `zfs.sh`
-Takes a ZFS snapshot of each dataset, send it backup NAS, then destroys the
-snapshot. Applies per-frequency retention after each run.
+Takes a ZFS snapshot of each dataset, sends it to backup NAS, then destroys the
+snapshot. Applies per-frequency retention after each run.  
+Retention per frequency: hourly-24, daily-7, weekly-4, monthly-12, yearly-2
 
 ```sh
-~/personal/homelab/scripts/backup/zfs.sh <frequency>
 # frequency: hourly | daily | weekly | monthly | yearly
+~/personal/homelab/scripts/backup/zfs.sh <frequency>
 ```
 
-Retention per frequency:
-- hourly: 24, daily: 7, weekly: 4, monthly: 12, yearly: 2
-
 Intended to run on the NAS via cron at each frequency (see [asset](../assets/_etc_crontabs_root)).
+
