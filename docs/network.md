@@ -14,49 +14,43 @@ internet -> router -> caddy -> tinyauth -> service
 
 ## Stack
 ### Router
-Ports forwarded to Caddy host (`10.0.0.11`):
-- `80/TCP`
-- `443/TCP`
-- `443/UDP` (HTTP/3)
+Port forwards (80/TCP, 443/TCP, 443/UDP) go to the Caddy host (`10.0.0.11`)
 
-### Fail2ban
-Runs on the host, protects SSH. Config in [assets/](../assets/_etc_fail2ban_jail.d_homelab.conf)
+### Security
+- Fail2ban: Protects SSH on the host level
+- CrowdSec: Parses Caddy and SSH logs, blocks bad IPs. Feeds the Caddy bouncer
+- TinyAuth: Lightweight auth middleware. Caddy forwards requests to Tinyauth
+before proxying to protected services. Users stored in `/docker/tinyauth/config/users`
 
-### CrowdSec
-Parses Caddy and SSH logs, detects threats, shares intelligence via the CrowdSec
-network. The Caddy bouncer queries CrowdSec's local API on each request and
-blocks flagged IPs.
+### Caddy
+Custom build with plugins:
+- `caddy-dns/cloudflare`: DNS ACME challenge for wildcard certs
+- `caddy-crowdsec-bouncer`: blocks IPs flagged by CrowdSec
+- `caddy-maxmind-geolocation`: country-level geoblocking
 
-Setup after first start:
+#### Setup
+##### Cloudflare
+1. Dashboard -> My Profile -> API Tokens
+2. Create Token -> Edit zone DNS template
+3. Permissions: Zone / DNS / Edit, Zone / Zone / Read
+4. Zone Resources: domain
+5. Save in `docker/caddy/.env` as `CF_API_TOKEN`
+
+##### Crowdsec
+1. Run after starting crowdsec container :
 ```sh
 docker exec crowdsec cscli bouncers add caddy-bouncer
 ```
-Copy the key into `docker/crowdsec/.env` as `CROWDSEC_API_KEY`.
+2. Copy the key into `docker/crowdsec/.env` as `CROWDSEC_API_KEY`
 
-### Caddy
-Custom build with three plugins:
-- `caddy-dns/cloudflare`      : DNS-01 ACME challenge for wildcard certs
-- `caddy-crowdsec-bouncer`    : blocks IPs flagged by CrowdSec
-- `caddy-maxmind-geolocation` : country-level geoblocking
+##### Maxmind
+1. [maxmind.com](https://www.maxmind.com) -> account -> License Keys
+2. Save in `secrets/maxmind-license-key`
 
-Cloudflare API token setup:
-- Cloudflare Dashboard -> My Profile -> API Tokens
-- Create Token -> Edit zone DNS template
-- Permissions: Zone / DNS / Edit, Zone / Zone / Read
-- Zone Resources: domain
-- Save in `docker/caddy/.env` as `CF_API_TOKEN`
+#### Caddyfile structure
+- Global: ACME via Cloudflare DNS, CrowdSec bouncer, access logging
+- `(logging)` snippet: per-service JSON log files
+- `(geoblock)` snippet: country allowlist via MaxMind, returns 403 otherwise
+- `(tinyauth_forwarder)` snippet: forwards auth check to TinyAuth
+- Catch-all on `:80`/`:443`: returns 403 for unmatched hosts
 
-MaxMind license key:
-- [maxmind.com](https://www.maxmind.com) -> account -> License Keys
-- Save in `secrets/maxmind-license-key`
-
-Caddyfile structure:
-- Global                         : ACME via Cloudflare DNS, CrowdSec bouncer, access logging
-- `(logging)` snippet            : per-service JSON log files
-- `(geoblock)` snippet           : country allowlist via MaxMind, returns 403 otherwise
-- `(tinyauth_forwarder)` snippet : forwards auth check to TinyAuth
-- Catch-all on `:80`/`:443`        : returns 403 for unmatched hosts
-
-### TinyAuth
-Lightweight auth middleware. Caddy forwards requests to TinyAuth before proxying
-to protected services. Users stored in `/docker/tinyauth/config/users`.
