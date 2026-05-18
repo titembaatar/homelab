@@ -55,7 +55,8 @@ log_finish() {
 	if [ "$LOG_WARNINGS" -gt 0 ]; then
 		dated_log_file="${DIR_LOGS}/${LOG_DATE}_${LOG_TAG}_WARNING.log"
 		cp "$LOG_FILE" "$dated_log_file"
-		ntfy_file "[WARN] ${PARENT_SCRIPT_SHORT}" "4" "$dated_log_file"
+		ntfy_file "[WARN] (${LOG_WARNINGS}) ${PARENT_SCRIPT_SHORT}" "4" \
+			"$dated_log_file"
 	else
 		cp "$LOG_FILE" "${DIR_LOGS}/${LOG_DATE}_${LOG_TAG}_SUCCESS.log"
 		ntfy_msg "[SUCCESS] ${PARENT_SCRIPT_SHORT}" "3" "No issues."
