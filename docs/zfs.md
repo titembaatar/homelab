@@ -11,6 +11,7 @@ Datasets:
 
 ## Optimizations
 ```sh
+# ZFS optimisation
 zfs set compression=lz4 vault flash
 zfs set atime=off vault flash
 zfs set xattr=sa vault flash
@@ -18,6 +19,7 @@ zfs set recordsize=1M vault/data
 zfs set recordsize=16k vault/files flash/docker
 zfs set logbias=latency flash/docker
 
+# Permissions
 chown 1000:1000 /vault/data /vault/files /flash/docker
 chmod 0775 /vault/data /vault/files /flash/docker
 chmod g+s /vault/data /vault/files /flash/docker
