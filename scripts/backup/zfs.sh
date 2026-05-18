@@ -9,8 +9,8 @@ DIR_BACKUP="/mnt/backup/zfs_backup"
 DIR_LOGS="$DIR_BACKUP/logs"
 LOG_TAG=$FREQUENCY
 
-if ! mountpoint -q "$DIR_BACKUP"; then
-    echo "[ERROR] ${DIR_BACKUP} is not mounted." >&2
+if ! mountpoint -q "$(dirname $DIR_BACKUP)"; then
+    echo "[ERROR] $(dirname $DIR_BACKUP) is not mounted." >&2
     exit 1
 fi
 
