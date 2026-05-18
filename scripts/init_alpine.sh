@@ -106,12 +106,20 @@ case $MY_HOST in
 		fi
 
 		chmod 700 "$DIR_SSH"
-		chmod 644 "${ssh_key}.pub"
-		chmod 600 "${ssh_key}"
+		chmod 600 "${ssh_key}" "${ssh_key}.pub"
 
 		if ! ssh-copy-id -n -i "$ssh_key" "${MY_USER}@${IP_NAS}" 2>/dev/null; then
 			ssh-copy-id -o StrictHostKeyChecking=accept-new \
 				-i "$ssh_key" "${MY_USER}@${IP_NAS}"
+		fi
+
+		if ! grep 'Host\tnas' "${DIR_SSH}/config" 1>/dev/null; then
+			printf '%s\t%s\n\t%s\t%s\n\t%s\t\t%s\n\t%s\t%s\n' \
+				"Host" "nas" \
+				"HostName" "$IP_NAS" \
+				"User" "$MY_USER" \
+				"IdentityFile" "\~/.ssh/${ssh_key}" \
+				| tee -a "${DIR_SSH}/config"
 		fi
 
 		if ! mount -a; then
@@ -125,7 +133,11 @@ set_profile
 
 for service in $SERVICES; do
 	rc-update add "$service" default
-	rc-service "$service" status || rc-service "$service" start
+	if ! rc-service "$service" status; then
+		rc-service "$service" start
+	else
+		rc-service "$service" restart
+	fi
 done
 
 for stack in $STACKS; do
