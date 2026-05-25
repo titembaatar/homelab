@@ -60,7 +60,7 @@ services:
 
   qui:
     container_name: qui
-    image: ghcr.io/hotio/qui:release-1.17.0
+    image: ghcr.io/hotio/qui:release-v1
     restart: unless-stopped
     ports:
       - 7476:7476
@@ -96,7 +96,7 @@ services:
   slskd:
     container_name: slskd
     hostname: slskd.internal
-    image: ghcr.io/hotio/slskd:release-0.25.1
+    image: ghcr.io/hotio/slskd:release-v0
     cap_add:
       - NET_ADMIN
     ports:
@@ -250,7 +250,7 @@ services:
 
   seerr:
     container_name: seerr
-    image: ghcr.io/hotio/seerr:release-3.2.0
+    image: ghcr.io/hotio/seerr:release-v3
     restart: unless-stopped
     ports:
       - 5055:5055
@@ -267,7 +267,7 @@ services:
 
   fr-seerr:
     container_name: fr-seerr
-    image: ghcr.io/hotio/seerr:release-3.2.0
+    image: ghcr.io/hotio/seerr:release-v3
     restart: unless-stopped
     ports:
       - 5056:5055
@@ -284,7 +284,7 @@ services:
 
   pasta:
     container_name: pasta
-    image: cglatot/pasta:2.2.2
+    image: cglatot/pasta:latest
     restart: unless-stopped
     ports:
       - 8087:80
@@ -309,7 +309,7 @@ services:
 
   tautulli:
     container_name: tautulli
-    image: ghcr.io/hotio/tautulli:release-2.17.0
+    image: ghcr.io/hotio/tautulli:release-v2
     restart: unless-stopped
     ports:
       - 8181:8181
