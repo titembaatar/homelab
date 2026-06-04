@@ -97,6 +97,7 @@ services:
     container_name: slskd
     hostname: slskd.internal
     image: ghcr.io/hotio/slskd:release-v0
+    restart: unless-stopped
     cap_add:
       - NET_ADMIN
     ports:
