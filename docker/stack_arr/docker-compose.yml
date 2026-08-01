@@ -2,7 +2,7 @@ services:
   nzbget:
     container_name: nzbget
     hostname: nzbget.internal
-    image: ghcr.io/hotio/nzbget:release-26.1
+    image: ghcr.io/hotio/nzbget:release-26.2
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -31,7 +31,7 @@ services:
   qbittorrent:
     container_name: qbittorrent
     hostname: qbit.internal
-    image: ghcr.io/hotio/qbittorrent:release-5.1.4
+    image: ghcr.io/hotio/qbittorrent:release-v5
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -126,7 +126,7 @@ services:
 
   prowlarr:
     container_name: prowlarr
-    image: ghcr.io/hotio/prowlarr:release-2.3.5.5327
+    image: ghcr.io/hotio/prowlarr:release-2.5.2.5491
     restart: unless-stopped
     ports:
       - 9696:9696
@@ -143,7 +143,7 @@ services:
 
   sonarr:
     container_name: sonarr
-    image: ghcr.io/hotio/sonarr:release-4.0.17.2952
+    image: ghcr.io/hotio/sonarr:release-4.0.19.2979
     restart: unless-stopped
     ports:
       - 8989:8989
@@ -161,7 +161,7 @@ services:
 
   fr-sonarr:
     container_name: fr-sonarr
-    image: ghcr.io/hotio/sonarr:release-4.0.17.2952
+    image: ghcr.io/hotio/sonarr:release-4.0.19.2979
     restart: unless-stopped
     ports:
       - 8988:8989
@@ -179,7 +179,7 @@ services:
 
   radarr:
     container_name: radarr
-    image: ghcr.io/hotio/radarr:release-6.1.1.10360
+    image: ghcr.io/hotio/radarr:release-6.3.0.10514
     restart: unless-stopped
     ports:
       - 7878:7878
@@ -197,7 +197,7 @@ services:
 
   fr-radarr:
     container_name: fr-radarr
-    image: ghcr.io/hotio/radarr:release-6.1.1.10360
+    image: ghcr.io/hotio/radarr:release-6.3.0.10514
     restart: unless-stopped
     ports:
       - 7879:7878
@@ -233,7 +233,7 @@ services:
 
   bazarr:
     container_name: bazarr
-    image: ghcr.io/hotio/bazarr:release-1.5.6
+    image: ghcr.io/hotio/bazarr:release-v1
     restart: unless-stopped
     ports:
       - 6767:6767
