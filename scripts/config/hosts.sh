@@ -19,7 +19,7 @@ get_host_config() {
 			PKGS="${DEFAULT_PKGS} fail2ban"
 			SERVICES="${DEFAULT_SERVICES} fail2ban"
 			STACKS="crowdsec tinyauth caddy ntfy dufs radicale \
-				vaultwarden immich searxng bentopdf \
+				vaultwarden immich searxng bentopdf romm \
 				stack_arr"
 			;;
 		*)
