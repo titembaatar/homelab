@@ -20,7 +20,7 @@ get_host_config() {
 			SERVICES="${DEFAULT_SERVICES} fail2ban"
 			STACKS="crowdsec tinyauth caddy ntfy dufs radicale \
 				vaultwarden immich searxng bentopdf romm \
-				stack_arr"
+				stack_arr dispatcharr"
 			;;
 		*)
 			echo "[ERROR] Unknown host: $1" >&2
