@@ -1,40 +1,72 @@
 #!/usr/bin/env bash
-set -e
 
-ssh_target="$1"
-script_path="$2"
-homelab_dir="$HOME/personal/homelab"
-remote_script="$homelab_dir/$script_path"
+. "${DIR_SCRIPTS}/config/env.sh"
+. "${DIR_SCRIPTS}/config/hosts.sh"
 
-if [ $# -lt 2 ]; then
-    echo "Usage: $(basename $0) <target_host> <script_path> [script_args...]"
-    exit 1
-fi
-
-if [ ! -f "$script_path" ]; then
-    echo "[ERROR] $script_path not found."
-    exit 1
-fi
-
-shift 2
-script_args="$*"
-
-sync() {
-    ssh $ssh_target "mkdir -p $homelab_dir"
-
-    if ! rsync -avz --delete -e "ssh" "$homelab_dir/" "$ssh_target:$homelab_dir"; then
-        echo  "[ERROR] sync failure for $ssh_target"
-    fi
+usage() {
+	printf "Usage: %s <command> [all | host...]\n" "$(basename "$0")"
+	printf "\n" 
+	printf "Commands:\n" 
+	printf "\tsync\trsync %s to the host(s)\n" "${DIR_HOMELAB}"
+	printf "\tupdate|up\tupdate docker containers of the host(s)\n"
+	printf "\n" 
+	exit 1
 }
 
-main() {
-    sync
-
-    if ! ssh -t "$ssh_target" "bash $remote_script $script_args"; then
-        echo "[ERROR] failed to run $script_path on $ssh_target"
-        exit 1
-    fi
+run_on() {
+	local host=$1
+	shift
+	if [ -t 1 ]; then
+		ssh -t "$host" "$*"
+	else
+		ssh "$host" "$*"
+	fi
 }
 
-main
+do_sync() {
+	local host=$1
+
+	ssh "$host" "mkdir -p '${DIR_HOMELAB}'" || return 1
+	rsync -avz --delete --exclude '.git/' -e ssh \
+		"${DIR_HOMELAB}/" "${host}:${DIR_HOMELAB}/"
+}
+
+do_update() {
+	local host=$1 stack file
+
+	for stack in $STACKS; do
+		file="${DIR_COMPOSE}/${stack}/docker-compose.yml"
+		if ! run_on "$host" "docker compose -f '$file' pull \
+			&& docker compose -f '$file' up -d --remove-orphans"; then
+		printf 'ERROR [%s] %s update failed\n' "$host" "$stack" >&2
+		fi
+	done
+}
+
+[ $# -ge 1 ] || usage
+
+cmd=$1
+shift
+
+case "$cmd" in
+	sync)      action=do_sync ;;
+	update|up) action=do_update ;;
+	*)         usage ;;
+esac
+
+if [ $# -eq 0 ] || [ "$1" = "all" ]; then
+	hosts=$ALL_HOSTS
+else
+	hosts=$*
+fi
+
+for host in $hosts; do
+	if ! get_host_config "$host"; then
+		continue
+	fi
+
+	if ! "$action" "$host"; then
+		printf "ERROR [$host] ${cmd} failed"
+	fi
+done
 

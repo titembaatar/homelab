@@ -6,6 +6,8 @@ DEFAULT_SERVICES="crond sshd docker nfsmount"
 DEFAULT_PKGS="curl bash bash-completion docker docker-compose-cli nfs-utils \
 	rsync btop"
 
+ALL_HOSTS="nas worker1"
+
 get_host_config() {
 	case "$1" in
 		nas)
