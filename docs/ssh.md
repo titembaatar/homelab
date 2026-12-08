@@ -25,6 +25,11 @@ pass-cli item create ssh-key import --from-private-key ~/.ssh/id_ed25519 --vault
 ```
 
 ### agent service
+Create a personal access token in Proton Pass (scoped to the `ssh_keys` vault, read-only) in `~/.ssh/proton_agent.env`:
+```env
+PROTON_PASS_PERSONAL_ACCESS_TOKEN=pst_...::...
+```
+
 Create `~/.config/systemd/user/proton_pass_ssh_agent.service`:
 ```ini
 [Unit]
@@ -32,6 +37,9 @@ Description=Proton Pass SSH agent
 After=graphical-session.target
 
 [Service]
+EnvironmentFile=%h/.ssh/proton_agent.env
+ExecStartPre=-%h/.local/bin/pass-cli logout --force
+ExecStartPre=%h/.local/bin/pass-cli login
 ExecStart=%h/.local/bin/pass-cli ssh-agent start --vault-name ssh_keys
 Restart=on-failure
 RestartSec=5
