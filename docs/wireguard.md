@@ -42,9 +42,9 @@ rc-service wg-quick.wg0 start
 
 ### Clients
 #### install
-1. fedora: `sudo dnf in wireguard-tools`
-2. gentoo: `doas emerge --ask net-vpn/wireguard-tools`
-3. alpine: `doas apk add wireguard-tools`
+* fedora: `sudo dnf in wireguard-tools`
+* gentoo: `doas emerge --ask net-vpn/wireguard-tools`
+* alpine: `doas apk add wireguard-tools`
 
 #### keys generation
 To generate the pair of wireguard's keys:
@@ -67,9 +67,9 @@ PersistentKeepalive = 25
 ```
 
 #### start wireguard's service
-1. fedora: `sudo systemctl enable --now wg-quick@wg0`
-2. gentoo: `rc-update add wg-quick.wg0 default && rc-service wg-quick.wg0 start`
-3. alpine: `rc-update add wg-quick.wg0 default && rc-service wg-quick.wg0 start`
+* fedora: `sudo systemctl enable --now wg-quick@wg0`
+* gentoo: `rc-update add wg-quick.wg0 default && rc-service wg-quick.wg0 start`
+* alpine: `rc-update add wg-quick.wg0 default && rc-service wg-quick.wg0 start`
 
 ## Exit node / full tunnel (optional)
 Routes all client internet traffic through the server.
@@ -103,3 +103,4 @@ AllowedIPs = 0.0.0.0/0, ::/0
 - No handshake: check `Endpoint` is the server's **public** IP:port, not the tunnel IP
 - Handshake OK but nothing routes: forwarding/NAT rules missing on server (see exit node section)
 - SSH/TCP hangs after connecting: MTU issue, lower `MTU = 1280` under `[Interface]` on the client
+
